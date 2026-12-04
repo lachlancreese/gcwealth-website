@@ -6,7 +6,7 @@ where it appears, and the evidence. Update this file whenever a claim changes, a
 | Claim | Where | Evidence | Checked |
 |---|---|---|---|
 | Access to 70+ lenders on our panel | Home, About, hubs, service pages, Get started | Connective panel size, confirmed by Lachlan | 17 Nov 2026 |
-| Lender names listed (CBA, Westpac, ANZ …) | Home | Taken from the previous gcwealth.com.au lender panel. **Confirm GCW brokers are accredited with each one** (Connective: only show lenders you're accredited with) | To confirm |
+| Lender logos on the home page: 22 lenders at least one GC Wealth broker is accredited with (data/lenders.json) | Home | Lachlan's Mercury accreditation list plus his confirmation that other GCW brokers hold the rest, 4 Dec 2026. Logos from Connective's lender logo pack, used unaltered and smaller than our logo, per Connective's Lender Logo Access Terms of Use. Remove any lender whose accreditation lapses | 4 Dec 2026 |
 | Suncorp removed from the lender list: no longer available through brokers or direct after ANZ's acquisition | Home | Connective (Scott), 4 Dec 2026 | 4 Dec 2026 |
 | Privacy policy: storage and security wording, and the "Artificial intelligence and automated systems" section, supplied word for word by Connective; Privacy Officer is Brooke Juracic, Managing Director. Website approved by Connective once these were made | /privacy | Connective (Scott), 4 Dec 2026; Privacy Officer chosen by Lachlan | 4 Dec 2026 |
 | Rated 5.0 from 17 Google reviews | Home, About, proof bar | Google Business Profile, viewed 17 Nov 2026 (update `reviews` in brand.json when it changes) | 17 Nov 2026 |

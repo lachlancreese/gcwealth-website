@@ -1,0 +1,159 @@
+{
+  "note": "Only lenders at least one GC Wealth broker is accredited with (confirmed by Lachlan, 4 Dec 2026). Logos come from Connective's lender logo pack and must be used unaltered except for size, never larger or more prominent than GC Wealth's own name or logo (Connective Lender Logo Access: Terms of Use). Remove a lender here if the accreditation lapses.",
+  "lenders": [
+    {
+      "name": "Commonwealth Bank",
+      "slug": "commonwealth-bank",
+      "w": 335,
+      "h": 96,
+      "source": "Commonwealth Bank/commonwealth-bank-logo.png"
+    },
+    {
+      "name": "Westpac",
+      "slug": "westpac",
+      "w": 237,
+      "h": 96,
+      "source": "Westpac/westpac logo.png"
+    },
+    {
+      "name": "ANZ",
+      "slug": "anz",
+      "w": 306,
+      "h": 96,
+      "source": "ANZ/ANZ_NewPacific_H_RGB.png"
+    },
+    {
+      "name": "NAB",
+      "slug": "nab",
+      "w": 247,
+      "h": 96,
+      "source": "NAB/NAB_Logo_RGB.png"
+    },
+    {
+      "name": "Macquarie Bank",
+      "slug": "macquarie",
+      "w": 360,
+      "h": 72,
+      "source": "Macquarie/Macquarie-Bank-logo-2024.png"
+    },
+    {
+      "name": "ING",
+      "slug": "ing",
+      "w": 360,
+      "h": 90,
+      "source": "ING/ING_LOGO_COLOUR_RGB.png"
+    },
+    {
+      "name": "St.George",
+      "slug": "st-george",
+      "w": 319,
+      "h": 96,
+      "source": "St George/STG MASTER LOGO.PNG"
+    },
+    {
+      "name": "Bankwest",
+      "slug": "bankwest",
+      "w": 319,
+      "h": 96,
+      "source": "Bankwest/Bankwest_Logo-Box_RGB_Black-onOrange_2025.png"
+    },
+    {
+      "name": "Bank of Queensland",
+      "slug": "boq",
+      "w": 344,
+      "h": 96,
+      "source": "Bank of Queensland/BOQ-logo-2025.png"
+    },
+    {
+      "name": "AMP Bank",
+      "slug": "amp-bank",
+      "w": 352,
+      "h": 96,
+      "source": "AMP/AMP_Bank_Ultramarine_HZ_RGB.png"
+    },
+    {
+      "name": "ubank",
+      "slug": "ubank",
+      "w": 360,
+      "h": 86,
+      "source": "uBank/ubank_logo_aqua_dark_v01.png"
+    },
+    {
+      "name": "Bendigo Bank",
+      "slug": "bendigo-bank",
+      "w": 360,
+      "h": 56,
+      "source": "Bendigo Bank/BB-Bendigo-Bank-Logo-new-logo.png"
+    },
+    {
+      "name": "MyState Bank",
+      "slug": "mystate",
+      "w": 360,
+      "h": 68,
+      "source": "MyState Bank/MyState Bank_CMYK_Landscape_FullColour.png"
+    },
+    {
+      "name": "IMB Bank",
+      "slug": "imb",
+      "w": 231,
+      "h": 96,
+      "source": "IMB Bank/imb-bank.png"
+    },
+    {
+      "name": "People First Bank",
+      "slug": "people-first-bank",
+      "w": 360,
+      "h": 95,
+      "source": "People First Bank/PFB_Logo_Primary_Multi Blue_RGB_FA1.png"
+    },
+    {
+      "name": "Judo Bank",
+      "slug": "judo-bank",
+      "w": 360,
+      "h": 84,
+      "source": "Judo Bank/Judo-Bank-HORIZONTAL-[p].png"
+    },
+    {
+      "name": "Pepper Money",
+      "slug": "pepper-money",
+      "w": 360,
+      "h": 46,
+      "source": "Pepper Money/Pepper Money HR RGB.JPG"
+    },
+    {
+      "name": "Resimac",
+      "slug": "resimac",
+      "w": 360,
+      "h": 81,
+      "source": "Resimac/resimac logo.png"
+    },
+    {
+      "name": "Firstmac",
+      "slug": "firstmac",
+      "w": 278,
+      "h": 96,
+      "source": "Firstmac/firstmac-logo-2023.png"
+    },
+    {
+      "name": "La Trobe Financial",
+      "slug": "la-trobe",
+      "w": 207,
+      "h": 96,
+      "source": "La Trobe/la trobe financial new 2.jpeg"
+    },
+    {
+      "name": "RedZed",
+      "slug": "redzed",
+      "w": 360,
+      "h": 86,
+      "source": "Redzed/RedZed_logo.png"
+    },
+    {
+      "name": "Dynamoney",
+      "slug": "dynamoney",
+      "w": 360,
+      "h": 58,
+      "source": "Dynamoney_Formerly Grow/DYNA_Logo_2023.png"
+    }
+  ]
+}

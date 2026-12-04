@@ -168,6 +168,23 @@ def duty_states(current=None):
     return '<ul class="duty-states">' + "".join(items) + "</ul>"
 
 
+LENDERS = json.loads((ROOT / "data" / "lenders.json").read_text())["lenders"]
+
+
+def lender_logos():
+    """Logos of lenders our brokers are accredited with (data/lenders.json), sized by area so they look evenly
+    weighted, and each kept well under the size of GC Wealth's own logo, as Connective's logo terms require."""
+    items = []
+    for l in LENDERS:
+        ratio = l["w"] / l["h"]
+        h = min(40, (2300 / ratio) ** 0.5)
+        w = min(124, ratio * h)
+        h = w / ratio
+        items.append(f'<li><img src="/assets/img/lenders/{l["slug"]}.webp" alt="{html.escape(l["name"])}" '
+                     f'width="{round(w)}" height="{round(h)}" loading="lazy" decoding="async"></li>')
+    return "\n      ".join(items)
+
+
 def first_home_states(default="QLD"):
     """First home buyer help in each state and territory: the grant and the duty concession, from
     data/stamp-duty.json. Without JavaScript every state shows; with it, the chips show one at a time."""
@@ -306,7 +323,7 @@ def fill(text):
         for part in m.group(1).split("."):
             val = val[part]
         return html.escape(str(val), quote=False)
-    text = text.replace("<!--lenders-->", "".join(f"<li>{html.escape(n)}</li>" for n in B["lender_examples"]))
+    text = text.replace("<!--lenders-->", lender_logos())
     text = re.sub(r"<!--reviews:([\w-]+)-->", lambda m: reviews_html(m.group(1)), text)
     text = text.replace("<!--cash-rate-table-->", cash_rate_table())
     text = text.replace("<!--team-cards-->", team_cards())

@@ -250,6 +250,11 @@ strong { font-weight: 600; color: var(--ink); }
 .points b { display: block; color: var(--navy); font-weight: 600; margin-bottom: 2px; }
 
 /* Lenders and press, as text */
+/* Lender logos: shown exactly as supplied (no recolouring), on plain white tiles, never larger than our logo. */
+.lender-logos { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.lender-logos li { margin: 0; background: #fff; border-radius: var(--radius); min-height: 76px; display: flex; align-items: center; justify-content: center; padding: 14px 16px; }
+.lender-logos img { display: block; max-width: 100%; height: auto; }
+@media (max-width: 560px) { .lender-logos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .lender-logos li { min-height: 68px; } }
 .names { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px var(--s4); }
 .names li { margin: 0; font-weight: 600; color: var(--navy); font-size: var(--step-1); }
 .names.quiet li { color: var(--muted); font-weight: 500; font-size: 1.0625rem; }

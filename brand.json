@@ -32,7 +32,6 @@
   },
 
   "lenders": "70+",
-  "lender_examples": ["CBA", "Westpac", "ANZ", "NAB", "ING", "BOQ", "St.George", "Bankwest", "AMP Bank", "ubank", "Pepper Money", "Resimac", "Firstmac", "MyState"],
   "featured_in": ["COHORT", "Gold Coast Bulletin", "realestate.com.au", "The Australian", "ABC News", "The Mercury"],
 
   "reviews": {

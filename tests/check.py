@@ -280,6 +280,8 @@ def run_checks():
         check_menus(browser)
         print("Checking first home buyer help by state")
         check_first_home(browser)
+        print("Checking lender logos")
+        check_lender_logos(browser)
         browser.close()
 
 
@@ -554,6 +556,33 @@ def check_menus(browser):
     if first.locator(".sub").is_visible():
         fail("header menu: stays open after the mouse leaves")
     ctx.close()
+
+
+def check_lender_logos(browser):
+    """Only listed lenders appear, every logo loads with its name as alt text, and each is smaller than our own logo
+    (Connective's logo terms) at desktop and phone widths."""
+    import json as _json
+    names = [l["name"] for l in _json.loads((ROOT / "data" / "lenders.json").read_text())["lenders"]]
+    for vw, vh in ((1440, 900), (390, 844)):
+        ctx = browser.new_context(viewport={"width": vw, "height": vh})
+        pg = ctx.new_page()
+        pg.goto(BASE + "/")
+        pg.locator(".lender-logos").scroll_into_view_if_needed()
+        pg.wait_for_load_state("networkidle")
+        info = pg.evaluate("""() => {
+            const ours = document.querySelector('.brand img').getBoundingClientRect();
+            return {ours: [ours.width, ours.height], logos: [...document.querySelectorAll('.lender-logos img')].map(i => {
+                const r = i.getBoundingClientRect(); return {alt: i.alt, w: r.width, h: r.height, ok: i.naturalWidth > 0}; })};
+        }""")
+        if [l["alt"] for l in info["logos"]] != names:
+            fail(f"lender logos at {vw}px don't match data/lenders.json")
+        for l in info["logos"]:
+            if not l["ok"]:
+                fail(f"lender logo for {l['alt']} didn't load")
+            # Shorter than our logo and well under its area, so no lender logo is larger or more prominent.
+            if l["h"] >= info["ours"][1] or l["w"] * l["h"] > 0.8 * info["ours"][0] * info["ours"][1]:
+                fail(f"lender logo for {l['alt']} at {vw}px ({l['w']:.0f}x{l['h']:.0f}) isn't smaller than our logo")
+        ctx.close()
 
 
 def check_first_home(browser):
