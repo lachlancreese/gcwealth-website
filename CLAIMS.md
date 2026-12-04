@@ -7,6 +7,8 @@ where it appears, and the evidence. Update this file whenever a claim changes, a
 |---|---|---|---|
 | Access to 70+ lenders on our panel | Home, About, hubs, service pages, Get started | Connective panel size, confirmed by Lachlan | 17 Nov 2026 |
 | Lender names listed (CBA, Westpac, ANZ …) | Home | Taken from the previous gcwealth.com.au lender panel. **Confirm GCW brokers are accredited with each one** (Connective: only show lenders you're accredited with) | To confirm |
+| Suncorp removed from the lender list: no longer available through brokers or direct after ANZ's acquisition | Home | Connective (Scott), 4 Dec 2026 | 4 Dec 2026 |
+| Privacy policy: storage and security wording, and the "Artificial intelligence and automated systems" section, supplied word for word by Connective; Privacy Officer is Brooke Juracic, Managing Director. Website approved by Connective once these were made | /privacy | Connective (Scott), 4 Dec 2026; Privacy Officer chosen by Lachlan | 4 Dec 2026 |
 | Rated 5.0 from 17 Google reviews | Home, About, proof bar | Google Business Profile, viewed 17 Nov 2026 (update `reviews` in brand.json when it changes) | 17 Nov 2026 |
 | Every broker is MFAA or FBAA accredited: Brooke and Steven MFAA; Kirisome, Kim and Matthew FBAA (Kim transferring to MFAA) | Home, About, Team, profiles | Brooke, 19 Nov 2026 | 19 Nov 2026 |
 | Founded in 2024 | About | ABR: Gold Coast Wealth Pty Ltd registered 21 May 2024; confirmed by Lachlan | 17 Nov 2026 |
