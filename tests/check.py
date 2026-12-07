@@ -245,7 +245,7 @@ def run_checks():
             ("/why-gold-coast-wealth/", "/about"), ("/tag/smsf/", "/"), ("/privacy-policy/", "/privacy"),
             ("/complaints-handling-process/", "/compliments-and-concerns"), ("/get-started/", "/get-started"),
             ("/home-loans.html", "/home-loans"), ("/borrowing-capacity-gold-coast-wealth/", "/calculators/borrowing-power"),
-            ("/calculators/", "/calculators")]
+            ("/calculators/", "/calculators"), ("/accessibility-statement/", "/accessibility")]
         for old, new in moves:
             code, loc, _ = status_of(BASE + old, follow=False)
             loc = re.sub(r"^https?://[^/]+", "", loc or "")

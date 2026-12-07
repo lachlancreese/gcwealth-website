@@ -11,6 +11,7 @@ const HOST = new URL(brand.site).hostname;
 // Calculator and guide addresses are added when those pages are built (phases 3 and 4).
 const MOVED = {
   "/home": "/",
+  "/accessibility-statement": "/accessibility",
   "/global-styles": "/",
   "/services": "/home-loans",
   "/knowledge": "/",

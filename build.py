@@ -837,7 +837,7 @@ def footer(show_bar):
     <div class="footer-legal">
       <p><strong>{html.escape(B['name'])}</strong> is a trading name of {html.escape(B['legal_name'])} (ABN {B['abn']}). {B['licence']['line']}</p>
       <p>{DISCLAIMER_TEXT}</p>
-      <p class="footer-links"><a href="/privacy">Privacy policy</a> <a href="/credit-guide">Credit guide</a> <a href="/compliments-and-concerns">Compliments and concerns</a> {social}</p>
+      <p class="footer-links"><a href="/privacy">Privacy policy</a> <a href="/credit-guide">Credit guide</a> <a href="/compliments-and-concerns">Compliments and concerns</a> <a href="/accessibility">Accessibility</a> {social}</p>
       <p>© <span class="year">2026</span> {html.escape(B['legal_name'])}. Offices in {a['locality']} {a['region']} and {B['second_office']}.</p>
     </div>
   </div>
