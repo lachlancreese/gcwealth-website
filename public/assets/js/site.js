@@ -206,6 +206,90 @@ document.querySelectorAll("form[data-ajax]").forEach((form) => {
     const opt = [...form.querySelectorAll("#s-amount option")].find((o) => o.textContent === amount);
     if (opt) opt.selected = true;
   }
+
+  // Contact a broker straight away (data/team.json "direct"): by the goal picked, or the broker they came from.
+  // Starting a call, text or email here also sends the visitor's details to the office, so there's a record of
+  // who contacted whom.
+  const panel = form.querySelector("[data-direct]");
+  const goBox = form.querySelector("[data-go]");
+  if (!panel || !goBox) return;
+  let direct = { goals: {}, people: {} };
+  try { direct = JSON.parse(panel.dataset.direct || "{}"); } catch (e) {}
+  const list = panel.querySelector("[data-direct-list]");
+  const said = panel.querySelector("[data-direct-status]");
+  const logged = new Set();
+  const TOPICS = {
+    "Buy my first home": "buying my first home", "Buy my next home": "buying my next home",
+    "Buy an investment property": "buying an investment property", "Refinance": "refinancing", "Build a home": "building a home",
+    "Commercial or business finance": "commercial or business finance", "Borrow through my SMSF": "borrowing through my SMSF",
+    "Vehicle or equipment finance": "vehicle or equipment finance",
+  };
+  const picked = () => (form.querySelector('input[name="goal"]:checked') || {}).value || "";
+  const who = () => ((broker && direct.people[broker]) ? [broker] : (direct.goals[picked()] || [])).filter((x) => direct.people[x]);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+  const card = (slug) => {
+    const p = direct.people[slug];
+    const li = el("li", "direct-card");
+    const img = new Image(72, 90);
+    img.src = p.photo; img.alt = ""; img.loading = "lazy";
+    const body = el("div");
+    const row = el("div", "btn-row");
+    const link = (method, label, href, cls) => {
+      const a = el("a", cls, label);
+      a.href = href; a.dataset.method = method; a.dataset.slug = slug;
+      return a;
+    };
+    row.append(
+      link("Call", `Call ${p.first}`, `tel:${p.tel}`, "btn btn-small"),
+      link("Text", `Text ${p.first}`, `sms:${p.tel}`, "btn btn-small btn-ghost"),
+      link("Email", p.own_email ? `Email ${p.first}` : "Email our office", `mailto:${p.email}`, "btn btn-small btn-ghost"));
+    body.append(el("h3", "", p.name), el("p", "person-role", p.role), el("p", "direct-number", p.phone), row);
+    li.append(img, body);
+    return li;
+  };
+  const render = () => {
+    const slugs = who();
+    goBox.hidden = !slugs.length;
+    if (!slugs.length) {
+      const viaForm = form.querySelector('input[name="go"][value="form"]');
+      if (!viaForm.checked) { viaForm.checked = true; viaForm.dispatchEvent(new Event("change", { bubbles: true })); }
+      return;
+    }
+    const firsts = slugs.map((x) => direct.people[x].first).join(" or ");
+    form.querySelector('[data-go-label="form"]').textContent = slugs.length === 1 ? `Have ${firsts} contact me` : "Have a broker contact me";
+    form.querySelector('[data-go-label="direct"]').textContent = `Contact ${firsts} myself now`;
+    list.replaceChildren(...slugs.map(card));
+    said.textContent = "";
+  };
+  form.addEventListener("change", (e) => { if (e.target.name === "goal") render(); });
+  render();
+
+  list.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-method]");
+    if (!a) return;
+    // Name, mobile, email and the consent box first, so the office record is complete.
+    if (!checkFields(panel.closest(".step"))) { e.preventDefault(); return; }
+    const p = direct.people[a.dataset.slug];
+    const name = (form.elements.name.value || "").replace(/[^\p{L}\p{M}' -]/gu, "").trim().slice(0, 40);
+    const topic = TOPICS[picked()] || "my finances";
+    const text = `Hi ${p.first}, ` + (name ? `it's ${name}. ` : "") +
+      `I found you on the GC Wealth website and I'd like to talk about ${topic}. When's a good time for a quick chat?`;
+    if (a.dataset.method === "Text") a.href = `sms:${p.tel}?&body=${encodeURIComponent(text)}`;
+    if (a.dataset.method === "Email") {
+      const body = `Hi ${p.first},\n\nI found you on the GC Wealth website and I'd like to talk about ${topic}.\n\nThanks,\n${name}`;
+      a.href = `mailto:${p.email}?subject=${encodeURIComponent("Enquiry from the GC Wealth website")}&body=${encodeURIComponent(body)}`;
+    }
+    const key = a.dataset.slug + a.dataset.method;
+    if (!logged.has(key)) {
+      logged.add(key);
+      const data = new FormData(form);
+      data.set("direct", a.dataset.method);
+      data.set("broker", p.name);
+      fetch(form.action, { method: "POST", body: data, headers: { Accept: "application/json" }, keepalive: true }).catch(() => {});
+    }
+    said.className = "form-status ok";
+    said.textContent = `Thanks. We've let our office know you're contacting ${p.first}. If you can't get through, try another option or call ${form.dataset.phone}.`;
+  });
 })();
 
 // Team page: "Who should I talk to?" shows the brokers who focus on the chosen need.

@@ -507,7 +507,7 @@ def check_contact(browser):
     phone.close()
     desk.close()
     names = {p["slug"]: p["name"] for p in data["people"]}
-    needs = {n["key"]: n for n in data["needs"]}
+    needs = {n["key"]: n for n in data["needs"] + data.get("hubs", [])}
     for f in sorted((ROOT / "pages").rglob("*.html")):
         m = re.search(r"<!--brokers-for:([\w-]+)-->", f.read_text())
         if not m:
@@ -674,6 +674,45 @@ def check_forms(browser):
     pg.wait_for_url("**/thanks", timeout=15000)
     if not sent_mail or "Steven Shaw" not in sent_mail[0]["subject"]:
         fail("get started: enquiry from Steven's profile doesn't name him")
+
+    # Contact a broker straight away: refinancing offers Steven; starting a call records it with the office first.
+    sent_mail.clear()
+    pg.goto(BASE + "/get-started")
+    pg.locator("label.chip", has_text="Refinance").first.click()
+    pg.wait_for_timeout(400)
+    pg.locator(".step:not([hidden]) [data-next]").click()
+    if not pg.locator("[data-go]").is_visible() or "Steven" not in pg.locator('[data-go-label="direct"]').inner_text():
+        fail("get started: refinancing doesn't offer to contact Steven directly")
+    pg.locator("label.chip", has_text="myself now").click()
+    if pg.locator("text=Send my enquiry").is_visible():
+        fail("get started: the form's send button still shows when contacting a broker directly")
+    # The visitor's own phone app would open; keep the test on the page.
+    pg.evaluate("() => document.addEventListener('click', (e) => { if (e.target.closest('a[data-method]')) e.preventDefault(); }, true)")
+    pg.locator(".direct-card a[data-method=Call]").first.click()
+    if sent_mail or not pg.locator("#s-name[aria-invalid=true]").count():
+        fail("get started: direct contact went ahead without the visitor's details")
+    pg.fill("#s-name", "Dana Direct")
+    pg.fill("#s-phone", "0412 345 999")
+    pg.fill("#s-email", "direct@example.com")
+    pg.check("#s-consent")
+    pg.locator(".direct-card a[data-method=Call]").first.click()
+    for _ in range(50):
+        if sent_mail:
+            break
+        pg.wait_for_timeout(100)
+    if (len(sent_mail) != 1 or "Direct contact: Dana Direct chose to call Steven Shaw" not in sent_mail[0]["subject"]
+            or sent_mail[0]["to"] == ["direct@example.com"]):
+        fail(f"get started: direct contact wasn't recorded with the office ({[m.get('subject') for m in sent_mail]})")
+    href = pg.locator(".direct-card a[data-method=Text]").first.get_attribute("href")
+    if not href.startswith("sms:+61421622906") and not href.startswith("sms:"):
+        fail("get started: Text Steven link is wrong")
+    # Something else: no direct option, just the form.
+    pg.goto(BASE + "/get-started")
+    pg.locator("label.chip", has_text="Something else").first.click()
+    pg.wait_for_timeout(400)
+    pg.locator(".step:not([hidden]) [data-next]").click()
+    if pg.locator("[data-go]").is_visible() or not pg.locator("text=Send my enquiry").is_visible():
+        fail("get started: 'Something else' should only offer the form")
 
     # Contact form.
     sent_mail.clear()

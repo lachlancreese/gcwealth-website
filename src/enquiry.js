@@ -6,6 +6,7 @@
 //   TO_EMAIL        where enquiries go, comma-separated (set in wrangler.jsonc)
 //   FROM_EMAIL      a sender on your verified Resend domain (set in wrangler.jsonc)
 
+import TEAM from "../data/team.json";
 import { BRAND, customerEmail, customerSender, detailsTable, overLimit, sendEmail, teamAddresses, validEmail } from "./mail.js";
 
 // Australian mobile, landline, 13/1300/1800, or an overseas number written with + and country code.
@@ -19,6 +20,10 @@ export function validPhone(raw) {
 const TYPES = ["contact", "get-started", "newsletter", "health-check", "referral", "guide"];
 // Referral form: a business partner with an agreement, a business asking for one (no client details), or a friend or relative.
 const REFERRAL_KINDS = ["agreement", "setup", "personal"];
+// Get started: a visitor who calls, texts or emails a broker straight from the page (recorded for the office).
+const DIRECT = { Call: "call", Text: "text", Email: "email" };
+const BROKER_NAMES = TEAM.people.filter((p) => p.client_facing !== false).map((p) => p.name);
+const queenslandTime = () => new Date().toLocaleString("en-AU", { timeZone: "Australia/Brisbane", dateStyle: "medium", timeStyle: "short" });
 const GUIDE_PATH = "/assets/guides/gc-wealth-first-home-buyer-guide.pdf";
 
 export async function handleEnquiry(request, env) {
@@ -68,6 +73,7 @@ export async function handleEnquiry(request, env) {
     client_phone: field("client_phone", 40),
     client_email: field("client_email", 200),
     referral_kind: field("referral_kind", 20),
+    direct: field("direct", 10),
     updates: field("updates", 10),
     broker: field("broker", 80),
   };
@@ -95,6 +101,10 @@ export async function handleEnquiry(request, env) {
     if (!d.name) return reply(false, 422, "Please add your name.");
     if (!validPhone(d.phone)) return reply(false, 422, "Enter a valid phone number.");
   }
+  if (type === "get-started" && d.direct && (!DIRECT[d.direct] || !BROKER_NAMES.includes(d.broker))) {
+    return reply(false, 422, "That broker couldn't be found.");
+  }
+  if (type !== "get-started") d.direct = "";
   if ((type === "get-started" || type === "health-check") && d.consent !== "yes") {
     return reply(false, 422, "Please confirm we can contact you about your enquiry.");
   }
@@ -110,6 +120,18 @@ export async function handleEnquiry(request, env) {
     team = {
       subject: `Newsletter sign-up: ${d.email}`,
       ...detailsTable("Newsletter sign-up (add to the mailing list)", [["Email", d.email], ["Signed up on", d.page]]),
+    };
+  } else if (type === "get-started" && d.direct) {
+    // The visitor is calling, texting or emailing the broker themselves: this is the office's record of it.
+    const verb = DIRECT[d.direct];
+    team = {
+      subject: `Direct contact: ${d.name} chose to ${verb} ${d.broker}${d.goal ? " (" + d.goal.toLowerCase() + ")" : ""}`,
+      ...detailsTable("Direct contact from the website", [
+        ["Direct contact", `${d.name} chose to ${verb} ${d.broker} from the Get started page on ${queenslandTime()} (Queensland time). They contacted the broker themselves rather than sending the form.`],
+        ["Broker", d.broker], ["How", d.direct],
+        ["Looking to", d.goal], ["Timeframe", d.timeframe], ["Rough loan amount", d.amount], ["Situation", d.situation],
+        ["Name", d.name], ["Email", d.email], ["Phone", d.phone], ["Postcode", d.postcode], ["Message", d.message], ["Agreed to be contacted", "Yes"],
+      ]),
     };
   } else if (type === "get-started") {
     team = {
@@ -167,6 +189,8 @@ export async function handleEnquiry(request, env) {
   if (!sent) return reply(false, 502, "Your message didn't send.");
 
   // The automatic reply, so they know it arrived and what happens next. If it fails, the enquiry still went through.
+  // No automatic reply when they're contacting a broker directly: they're already talking to us.
+  if (d.direct) return reply(true, 200);
   try {
     await sendEmail(env, autoReply(env, type, d));
   } catch (err) {

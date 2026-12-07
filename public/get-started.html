@@ -24,7 +24,7 @@
 <link rel="preload" href="/assets/fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/figtree-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>:root{--navy:#144154;--blue:#246C8F;--sky:#3D8EB9;--mist:#EAF2F6;--sand:#F4F0E9;--ink:#0F2833;--text:#33454D;}</style>
-<link rel="stylesheet" href="/assets/css/site.css?v=e0cf04a3fc">
+<link rel="stylesheet" href="/assets/css/site.css?v=0241faf4b5">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -216,23 +216,32 @@
               <label for="s-postcode">Postcode <span>(optional)</span></label>
               <input class="input" id="s-postcode" name="postcode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="4">
             </div>
-            <div class="field">
-              <label for="s-best">Preferred time to call <span>(optional)</span></label>
-              <select class="input" id="s-best" name="best_time">
-                <option value="">Any time</option>
-                <option>Morning</option>
-                <option>Middle of the day</option>
-                <option>Afternoon</option>
-              </select>
-            </div>
-            <fieldset class="full">
-              <legend>How would you like us to contact you?</legend>
+            <fieldset class="full" data-go hidden>
+              <legend>How would you like to go ahead?</legend>
               <div class="chips">
-                <label class="chip"><input type="radio" name="contact_by" value="Phone call" checked><span>Phone call</span></label>
-                <label class="chip"><input type="radio" name="contact_by" value="Email"><span>Email</span></label>
-                <label class="chip"><input type="radio" name="contact_by" value="Text message"><span>Text message</span></label>
+                <label class="chip"><input type="radio" name="go" value="form" checked><span data-go-label="form">Have a broker contact me</span></label>
+                <label class="chip"><input type="radio" name="go" value="direct"><span data-go-label="direct">Contact a broker myself now</span></label>
               </div>
             </fieldset>
+            <div class="when" data-when="go=form">
+              <div class="field">
+                <label for="s-best">Preferred time to call <span>(optional)</span></label>
+                <select class="input" id="s-best" name="best_time">
+                  <option value="">Any time</option>
+                  <option>Morning</option>
+                  <option>Middle of the day</option>
+                  <option>Afternoon</option>
+                </select>
+              </div>
+              <fieldset class="full">
+                <legend>How would you like us to contact you?</legend>
+                <div class="chips">
+                  <label class="chip"><input type="radio" name="contact_by" value="Phone call" checked><span>Phone call</span></label>
+                  <label class="chip"><input type="radio" name="contact_by" value="Email"><span>Email</span></label>
+                  <label class="chip"><input type="radio" name="contact_by" value="Text message"><span>Text message</span></label>
+                </div>
+              </fieldset>
+            </div>
             <div class="field full">
               <label for="s-message">Anything else we should know? <span>(optional)</span></label>
               <textarea class="input" id="s-message" name="message" rows="4"></textarea>
@@ -241,10 +250,17 @@
               <input id="s-consent" name="consent" type="checkbox" value="yes" required>
               <span>I'm happy for GC Wealth to contact me about this enquiry. I've read the <a href="/privacy">privacy policy</a>.</span>
             </label>
+            <div class="when" data-when="go=direct">
+              <div class="full direct-panel" data-direct="{&quot;goals&quot;: {&quot;Buy my first home&quot;: [&quot;kirisome-auvaa&quot;], &quot;Buy my next home&quot;: [&quot;steven-shaw&quot;], &quot;Buy an investment property&quot;: [&quot;kim-edwards&quot;], &quot;Refinance&quot;: [&quot;steven-shaw&quot;], &quot;Build a home&quot;: [&quot;brooke-juracic&quot;], &quot;Commercial or business finance&quot;: [&quot;brooke-juracic&quot;, &quot;matthew-klein&quot;], &quot;Borrow through my SMSF&quot;: [&quot;brooke-juracic&quot;], &quot;Vehicle or equipment finance&quot;: [&quot;matthew-klein&quot;]}, &quot;people&quot;: {&quot;brooke-juracic&quot;: {&quot;name&quot;: &quot;Brooke Juracic&quot;, &quot;first&quot;: &quot;Brooke&quot;, &quot;role&quot;: &quot;Co-founder and Managing Director&quot;, &quot;tel&quot;: &quot;+61494438042&quot;, &quot;phone&quot;: &quot;0494 438 042&quot;, &quot;email&quot;: &quot;admin@gcwealth.com.au&quot;, &quot;own_email&quot;: false, &quot;photo&quot;: &quot;/assets/img/brooke-juracic-4x5-480.webp?v=4e2ef33c04&quot;}, &quot;kim-edwards&quot;: {&quot;name&quot;: &quot;Kim Edwards&quot;, &quot;first&quot;: &quot;Kim&quot;, &quot;role&quot;: &quot;Finance Specialist&quot;, &quot;tel&quot;: &quot;+61432022161&quot;, &quot;phone&quot;: &quot;0432 022 161&quot;, &quot;email&quot;: &quot;kim@gcwealth.com.au&quot;, &quot;own_email&quot;: true, &quot;photo&quot;: &quot;/assets/img/kim-edwards-4x5-480.webp?v=1519edc25c&quot;}, &quot;kirisome-auvaa&quot;: {&quot;name&quot;: &quot;Kirisome Auva&#x27;a&quot;, &quot;first&quot;: &quot;Kirisome&quot;, &quot;role&quot;: &quot;Finance Broker&quot;, &quot;tel&quot;: &quot;+61483780534&quot;, &quot;phone&quot;: &quot;0483 780 534&quot;, &quot;email&quot;: &quot;kirisome@gcwealth.com.au&quot;, &quot;own_email&quot;: true, &quot;photo&quot;: &quot;/assets/img/kirisome-auvaa-4x5-480.webp?v=b372eca4d6&quot;}, &quot;matthew-klein&quot;: {&quot;name&quot;: &quot;Matthew Klein&quot;, &quot;first&quot;: &quot;Matthew&quot;, &quot;role&quot;: &quot;Commercial Finance&quot;, &quot;tel&quot;: &quot;+61452356955&quot;, &quot;phone&quot;: &quot;0452 356 955&quot;, &quot;email&quot;: &quot;matthew@gcwealth.com.au&quot;, &quot;own_email&quot;: true, &quot;photo&quot;: &quot;/assets/img/matthew-klein-4x5-480.webp?v=458f35db38&quot;}, &quot;steven-shaw&quot;: {&quot;name&quot;: &quot;Steven Shaw&quot;, &quot;first&quot;: &quot;Steven&quot;, &quot;role&quot;: &quot;Finance Specialist&quot;, &quot;tel&quot;: &quot;+61421622906&quot;, &quot;phone&quot;: &quot;0421 622 906&quot;, &quot;email&quot;: &quot;steven@gcwealth.com.au&quot;, &quot;own_email&quot;: true, &quot;photo&quot;: &quot;/assets/img/steven-shaw-4x5-480.webp?v=a16ee90151&quot;}}}">
+                <p class="direct-intro" style="margin:0">Choose how you'd like to get in touch. We'll also send your details to our office, so there's a record of your enquiry.</p>
+                <ul class="direct-list" data-direct-list></ul>
+                <p class="form-status" data-direct-status role="status" aria-live="polite"></p>
+              </div>
+            </div>
           </div>
           <div class="hp" aria-hidden="true"><label>Leave this blank <input name="website" tabindex="-1" autocomplete="off"></label></div>
           <div class="form-actions">
-            <button class="btn" type="submit">Send my enquiry</button>
+            <span class="when" data-when="go=form"><button class="btn" type="submit">Send my enquiry</button></span>
             <button class="btn-back step-nav" type="button" data-back>Back</button>
             <p class="form-status" role="status" aria-live="polite"></p>
           </div>
@@ -340,6 +356,6 @@
   </div>
 </footer>
 
-<script src="/assets/js/site.js?v=1472610a1f" defer></script>
+<script src="/assets/js/site.js?v=f3f9765c28" defer></script>
 </body>
 </html>

@@ -226,12 +226,12 @@ strong { font-weight: 600; color: var(--ink); }
 .needs-more { margin: var(--s3) 0 0; padding: var(--s3); background: var(--mist); border-radius: var(--radius); }
 .needs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; }
 .needs li { margin: 0; border-top: 1px solid var(--line-strong); }
-.needs a { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--s2); padding: var(--s3) 0; text-decoration: none; color: var(--text); }
+.needs li > a { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--s2); padding: var(--s3) 0; text-decoration: none; color: var(--text); }
 .needs h3, .needs h4 { margin: 0; font-size: var(--step-1); color: var(--navy); }
 .needs p { grid-column: 1; margin: 0; color: var(--muted); }
 .needs .go { grid-row: 1 / span 2; grid-column: 2; align-self: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-strong); display: grid; place-items: center; color: var(--blue); transition: background-color .15s, color .15s, transform .25s cubic-bezier(.2, .7, .2, 1); }
-.needs a:hover h3, .needs a:hover h4 { color: var(--blue); }
-.needs a:hover .go { background: var(--blue); color: #fff; border-color: var(--blue); transform: translateX(4px); }
+.needs li > a:hover h3, .needs li > a:hover h4 { color: var(--blue); }
+.needs li > a:hover .go { background: var(--blue); color: #fff; border-color: var(--blue); transform: translateX(4px); }
 
 /* Process steps (a real sequence, so numbered) */
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s4); counter-reset: step; }
@@ -358,6 +358,15 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .form-status.ok { color: #067647; }
 .form-actions { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
 .collect { font-size: 0.875rem; color: var(--muted); }
+/* Get started: contact a broker straight away. */
+.direct-panel { display: grid; gap: var(--s2); }
+.direct-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.direct-card { margin: 0; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--s2); align-items: start; padding: var(--s2); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: #fff; }
+.direct-card img { width: 72px; height: 90px; object-fit: cover; border-radius: var(--radius); }
+.direct-card h3 { margin: 0; font-size: var(--step-1); color: var(--navy); }
+.direct-card p { margin: 2px 0 0; }
+.direct-card .direct-number { color: var(--muted); font-size: 0.9375rem; }
+.direct-card .btn-row { margin-top: var(--s2); gap: 8px; }
 
 /* Get started: stepped form (all steps show without JavaScript) */
 .stepper { display: flex; gap: var(--s1); list-style: none; padding: 0; margin: 0 0 var(--s4); }

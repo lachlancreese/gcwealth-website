@@ -103,23 +103,32 @@ bar: no
               <label for="s-postcode">Postcode <span>(optional)</span></label>
               <input class="input" id="s-postcode" name="postcode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="4">
             </div>
-            <div class="field">
-              <label for="s-best">Preferred time to call <span>(optional)</span></label>
-              <select class="input" id="s-best" name="best_time">
-                <option value="">Any time</option>
-                <option>Morning</option>
-                <option>Middle of the day</option>
-                <option>Afternoon</option>
-              </select>
-            </div>
-            <fieldset class="full">
-              <legend>How would you like us to contact you?</legend>
+            <fieldset class="full" data-go hidden>
+              <legend>How would you like to go ahead?</legend>
               <div class="chips">
-                <label class="chip"><input type="radio" name="contact_by" value="Phone call" checked><span>Phone call</span></label>
-                <label class="chip"><input type="radio" name="contact_by" value="Email"><span>Email</span></label>
-                <label class="chip"><input type="radio" name="contact_by" value="Text message"><span>Text message</span></label>
+                <label class="chip"><input type="radio" name="go" value="form" checked><span data-go-label="form">Have a broker contact me</span></label>
+                <label class="chip"><input type="radio" name="go" value="direct"><span data-go-label="direct">Contact a broker myself now</span></label>
               </div>
             </fieldset>
+            <div class="when" data-when="go=form">
+              <div class="field">
+                <label for="s-best">Preferred time to call <span>(optional)</span></label>
+                <select class="input" id="s-best" name="best_time">
+                  <option value="">Any time</option>
+                  <option>Morning</option>
+                  <option>Middle of the day</option>
+                  <option>Afternoon</option>
+                </select>
+              </div>
+              <fieldset class="full">
+                <legend>How would you like us to contact you?</legend>
+                <div class="chips">
+                  <label class="chip"><input type="radio" name="contact_by" value="Phone call" checked><span>Phone call</span></label>
+                  <label class="chip"><input type="radio" name="contact_by" value="Email"><span>Email</span></label>
+                  <label class="chip"><input type="radio" name="contact_by" value="Text message"><span>Text message</span></label>
+                </div>
+              </fieldset>
+            </div>
             <div class="field full">
               <label for="s-message">Anything else we should know? <span>(optional)</span></label>
               <textarea class="input" id="s-message" name="message" rows="4"></textarea>
@@ -128,10 +137,17 @@ bar: no
               <input id="s-consent" name="consent" type="checkbox" value="yes" required>
               <span>I'm happy for {{name}} to contact me about this enquiry. I've read the <a href="/privacy">privacy policy</a>.</span>
             </label>
+            <div class="when" data-when="go=direct">
+              <div class="full direct-panel" data-direct="<!--direct-brokers-->">
+                <p class="direct-intro" style="margin:0">Choose how you'd like to get in touch. We'll also send your details to our office, so there's a record of your enquiry.</p>
+                <ul class="direct-list" data-direct-list></ul>
+                <p class="form-status" data-direct-status role="status" aria-live="polite"></p>
+              </div>
+            </div>
           </div>
           <div class="hp" aria-hidden="true"><label>Leave this blank <input name="website" tabindex="-1" autocomplete="off"></label></div>
           <div class="form-actions">
-            <button class="btn" type="submit">Send my enquiry</button>
+            <span class="when" data-when="go=form"><button class="btn" type="submit">Send my enquiry</button></span>
             <button class="btn-back step-nav" type="button" data-back>Back</button>
             <p class="form-status" role="status" aria-live="polite"></p>
           </div>

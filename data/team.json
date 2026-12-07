@@ -233,5 +233,56 @@
         "kim-edwards"
       ]
     }
-  ]
+  ],
+  "_hubs_note": "'hubs' are the broker blocks on the /home-loans and /business-finance overview pages (<!--brokers-for:key-->). Not shown in the /team matcher.",
+  "hubs": [
+    {
+      "key": "home-loans",
+      "label": "home loans",
+      "goal": "",
+      "people": [
+        "steven-shaw",
+        "kim-edwards",
+        "brooke-juracic",
+        "kirisome-auvaa"
+      ]
+    },
+    {
+      "key": "business-finance",
+      "label": "business and commercial finance",
+      "goal": "Commercial or business finance",
+      "people": [
+        "brooke-juracic",
+        "matthew-klein"
+      ]
+    }
+  ],
+  "_direct_note": "'direct' is who a visitor can contact straight away on /get-started, by the goal they pick (or the broker they came from). Every direct contact also emails the office a record. Goals with no one listed only offer the form.",
+  "direct": {
+    "Buy my first home": [
+      "kirisome-auvaa"
+    ],
+    "Buy my next home": [
+      "steven-shaw"
+    ],
+    "Buy an investment property": [
+      "kim-edwards"
+    ],
+    "Refinance": [
+      "steven-shaw"
+    ],
+    "Build a home": [
+      "brooke-juracic"
+    ],
+    "Commercial or business finance": [
+      "brooke-juracic",
+      "matthew-klein"
+    ],
+    "Borrow through my SMSF": [
+      "brooke-juracic"
+    ],
+    "Vehicle or equipment finance": [
+      "matthew-klein"
+    ]
+  }
 }

@@ -38,7 +38,8 @@ TEAM = {p["slug"]: p for p in TEAM_DATA["people"]}
 BROKERS = {k: p for k, p in TEAM.items() if p.get("client_facing", True)}  # shown with contact details and Talk to buttons
 BEHIND = [p for p in TEAM.values() if not p.get("client_facing", True)]   # behind the scenes: no contact details
 NEEDS = TEAM_DATA.get("needs", [])
-for _need in NEEDS:
+HUBS = TEAM_DATA.get("hubs", [])  # broker blocks on the overview pages; not in the /team matcher
+for _need in NEEDS + HUBS:
     for _slug in _need["people"]:
         assert _slug in BROKERS, f"team.json need '{_need['key']}' names '{_slug}', who isn't a client-facing broker"
 REVIEWS = json.loads((ROOT / "data" / "reviews.json").read_text())
@@ -334,6 +335,7 @@ def fill(text):
     text = re.sub(r"<!--brokers-for:([\w-]+)-->", lambda m: brokers_for(m.group(1)), text)
     text = text.replace("<!--team-matcher-->", team_matcher())
     text = text.replace("<!--broker-names-->", html.escape(json.dumps({k: v["name"] for k, v in BROKERS.items()}, ensure_ascii=False)))
+    text = text.replace("<!--direct-brokers-->", html.escape(json.dumps(direct_payload(), ensure_ascii=False)))
     text = re.sub(r"<!--duty-calc:(\w+)-->", lambda m: duty_calc(m.group(1)), text)
     text = re.sub(r"<!--duty-table:(\w+)-->", lambda m: duty_table(m.group(1)), text)
     text = re.sub(r"<!--duty-states(?::(\w+))?-->", lambda m: duty_states(m.group(1)), text)
@@ -440,6 +442,27 @@ def _phrase(label):
     return label[0].lower() + label[1:]
 
 
+def direct_payload():
+    """Get started: who a visitor can contact straight away for each goal, and how (data/team.json 'direct').
+    Brokers without their own mobile or email use the office's."""
+    goals = TEAM_DATA.get("direct", {})
+    page = (ROOT / "pages" / "get-started.html").read_text()
+    for goal, slugs in goals.items():
+        assert f'name="goal" value="{goal}"' in page, f"team.json direct goal '{goal}' isn't a Get started option"
+        for slug in slugs:
+            assert slug in BROKERS, f"team.json direct '{goal}' names '{slug}', who isn't a client-facing broker"
+    people = {}
+    for slug in sorted({s for slugs in goals.values() for s in slugs}):
+        p = BROKERS[slug]
+        people[slug] = {
+            "name": p["name"], "first": p["name"].split()[0], "role": p["role"],
+            "tel": p.get("phone_tel") or B["phone_tel"], "phone": p.get("phone") or B["phone"],
+            "email": p.get("email") or B["email"], "own_email": bool(p.get("email")),
+            "photo": f"/assets/img/{p['photo']}-4x5-480.webp",
+        }
+    return {"goals": goals, "people": people}
+
+
 def contact_message(first, topic="my finances", name=""):
     """The prefilled text and email a visitor sends a broker. site.js builds the same wording as they choose."""
     hi = f"Hi {first}, " + (f"it's {name}. " if name else "")
@@ -491,9 +514,9 @@ def contact_panel(slug):
 
 def brokers_for(key):
     """'Talk to a broker who focuses on this' for a service page, from the same data as the team matcher."""
-    need = next((n for n in NEEDS if n["key"] == key), None)
+    need = next((n for n in NEEDS + HUBS if n["key"] == key), None)
     if not need:
-        return ""
+        raise SystemExit(f"brokers-for:{key} has no matching need or hub in data/team.json")
     esc = html.escape
     cards = []
     for slug in need["people"]:
