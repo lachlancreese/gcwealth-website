@@ -148,7 +148,7 @@
       <p>The same steps every time, so you always know where your client is up to.</p>
     </div>
     <ol class="steps">
-      <li><h3>Agreement in place</h3><p>We set up a written referral agreement with your business first. It records how we work together and any referral arrangements, which are disclosed to your client as the law requires.</p></li>
+      <li><h3>Agreement in place</h3><p>We set up a written referral agreement with your business first. It records how we work together and any referral fee or benefit, which you tell your client about when you refer them. Your client never pays a fee for the referral.</p></li>
       <li><h3>You refer</h3><p>Use the form below or call us, once your client has agreed to you sharing their details.</p></li>
       <li><h3>We make contact</h3><p>A broker contacts your client and lets you know the first conversation has happened.</p></li>
       <li><h3>Milestone updates</h3><p>With your client's consent, we update you when the application is lodged, when it's approved, and at settlement.</p></li>
@@ -259,6 +259,12 @@
             <label for="r-notes">Anything we should know? <span>(optional)</span></label>
             <textarea class="input" id="r-notes" name="message" rows="4"></textarea>
           </div>
+        </div>
+        <div class="when" data-when="referral_kind=agreement">
+          <label class="consent full" for="r-disclosed">
+            <input id="r-disclosed" name="disclosed" type="checkbox" value="yes" required>
+            <span>I've told them about any fee, commission or other benefit I receive for referring them, and that they won't be charged for the referral.</span>
+          </label>
         </div>
         <div class="when" data-when="referral_kind=agreement,personal">
           <label class="consent full" for="r-consent">

@@ -792,17 +792,21 @@ def check_forms(browser):
     pg.fill("#r-client-email", "client@example.com")
     pg.check("#r-consent")
     pg.click("text=Send referral")
+    if sent_mail or not pg.locator("#r-disclosed[aria-invalid=true]").count():
+        fail("referral: a partner referral went ahead without confirming the referral benefit was disclosed")
+    pg.check("#r-disclosed")
+    pg.click("text=Send referral")
     pg.wait_for_url("**/thanks", timeout=15000)
     if (len(sent_mail) != 2 or sent_mail[1]["to"] != ["partner@example.com"] or "Casey Client" not in sent_mail[0]["html"]
-            or "check the referrer register" not in sent_mail[0]["html"]):
+            or "check the referrer register" not in sent_mail[0]["html"] or "Referral benefit disclosed" not in sent_mail[0]["html"]):
         fail("referral: partner referral emails are wrong")
 
     # Friend or family: no business fields, no agreement needed.
     sent_mail.clear()
     pg.goto(BASE + "/partners")
     pg.locator("#referral-form label.chip", has_text="Friend or family member").click()
-    if pg.locator("#r-business").is_visible():
-        fail("referral: friend or family referral asks for a business")
+    if pg.locator("#r-business").is_visible() or pg.locator("#r-disclosed").is_visible():
+        fail("referral: friend or family referral asks for a business or a referral benefit")
     pg.fill("#r-name", "Fran Friend")
     pg.fill("#r-email", "friend@example.com")
     pg.fill("#r-phone", "0412 000 222")

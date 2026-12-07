@@ -74,6 +74,7 @@ export async function handleEnquiry(request, env) {
     client_email: field("client_email", 200),
     referral_kind: field("referral_kind", 20),
     direct: field("direct", 10),
+    disclosed: field("disclosed", 10),
     updates: field("updates", 10),
     broker: field("broker", 80),
   };
@@ -94,6 +95,10 @@ export async function handleEnquiry(request, env) {
       if (!validPhone(d.client_phone)) return reply(false, 422, "Enter a valid phone number for the person you're referring.");
       if (d.client_email && !validEmail(d.client_email)) return reply(false, 422, "Check the email address of the person you're referring.");
       if (d.consent !== "yes") return reply(false, 422, "Please confirm they've agreed to you sharing their details.");
+      // Referrers must tell the client about any benefit they receive, and can't charge them (reg 25(5)).
+      if (d.referral_kind === "agreement" && d.disclosed !== "yes") {
+        return reply(false, 422, "Please confirm you've told them about any benefit you receive for the referral.");
+      }
     }
   } else if (type === "guide") {
     if (!d.name) return reply(false, 422, "Please add your name.");
@@ -168,6 +173,7 @@ export async function handleEnquiry(request, env) {
         ["Their email", d.email], ["Their phone", d.phone],
         ["Referring", d.client_name], ["Phone", d.client_phone], ["Email", d.client_email], ["Needs", d.goal], ["Notes", d.message],
         ["Consent to share details", "Confirmed by the referrer"],
+        ...(personal ? [] : [["Referral benefit disclosed to client", "Confirmed by the referrer (and no fee charged to the client)"]]),
         ["Referred as", personal
           ? "Friend or family member, not through a business"
           : "Business partner who says a referral agreement is in place: check the referrer register before acting"],
