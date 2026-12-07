@@ -159,7 +159,7 @@ export function autoReply(env, type, d) {
       ],
       after: [`When you're ready to talk it through, reply to this email or call us on ${BRAND.phone}.`],
     });
-    return { ...customerSender(env), to: [d.email], subject: "Your first home buyer guide", html: mail.html, text: mail.text };
+    return { ...customerSender(env), to: [d.email], subject: "Your first home buyer guide", html: mail.html, text: mail.text, attachments: mail.attachments };
   }
   if (type === "referral") {
     mail = customerEmail({
@@ -170,7 +170,7 @@ export function autoReply(env, type, d) {
       ],
       after: [`Questions? Reply to this email or call us on ${BRAND.phone}.`],
     });
-    return { ...customerSender(env), to: [d.email], subject: "We've got your referral", html: mail.html, text: mail.text };
+    return { ...customerSender(env), to: [d.email], subject: "We've got your referral", html: mail.html, text: mail.text, attachments: mail.attachments };
   }
   if (type === "newsletter") {
     mail = customerEmail({
@@ -194,5 +194,6 @@ export function autoReply(env, type, d) {
     subject: type === "newsletter" ? `You're on the ${BRAND.name} list` : `We've got your enquiry`,
     html: mail.html,
     text: mail.text,
+    attachments: mail.attachments,
   };
 }
