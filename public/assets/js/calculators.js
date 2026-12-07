@@ -353,6 +353,33 @@
       cta(panel, first ? "Buy my first home" : home ? "Buy my next home" : "Buy an investment property", band(v * 0.8));
     },
 
+    "selling-costs"(form, panel) {
+      const price = num(form.elements.price), rate = num(form.elements.commission);
+      const get = (n) => num(form.elements[n]) || 0;
+      if (!(price > 0)) return empty(panel, "Enter the price you expect to sell for");
+      if (!(rate >= 0) || form.elements.commission.value.trim() === "") return empty(panel, "Enter your agent's commission rate");
+      ready(panel);
+      const commission = (price * rate) / 100;
+      const other = get("auction") + get("prep") + get("moving");
+      const lender = get("discharge") + get("breakcost");
+      const total = commission + get("marketing") + get("legal") + other + lender;
+      const owing = get("owing");
+      setOut(panel, "main", money(total));
+      setOut(panel, "sub", `estimated selling costs, about ${((total / price) * 100).toFixed(1)}% of the sale price`);
+      setOut(panel, "commission", money(commission));
+      setOut(panel, "marketing", money(get("marketing")));
+      setOut(panel, "legal", money(get("legal")));
+      setOut(panel, "other", money(other));
+      setOut(panel, "lender", money(lender));
+      setOut(panel, "total", money(total));
+      setOut(panel, "owing", money(owing));
+      show(panel, "loan", owing > 0);
+      setOut(panel, "left-label", owing > 0 ? "Left after costs and your loan" : "Left after selling costs");
+      const left = price - total - owing;
+      setOut(panel, "left", money(left));
+      cta(panel, "Buy my next home");
+    },
+
     deposit(form, panel) {
       const price = num(form.elements.price), share = parseFloat(val(form, "share")) || 20;
       const saved = num(form.elements.saved) || 0, monthly = num(form.elements.monthly) || 0, costs = num(form.elements.costs) || 0;

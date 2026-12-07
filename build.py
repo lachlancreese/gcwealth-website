@@ -72,6 +72,7 @@ NAV = [
         ("Refinance", "/calculators/refinance"),
         ("Stamp duty (all states)", "/calculators/stamp-duty"),
         ("Deposit planner", "/calculators/deposit"),
+        ("Selling costs", "/calculators/property-selling-cost"),
         ("RBA cash rate and lending rules", "/rba-cash-rate"),
     ]),
     ("about", "About", "/about", [

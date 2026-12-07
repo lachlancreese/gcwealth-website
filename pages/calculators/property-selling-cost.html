@@ -1,0 +1,147 @@
+<!--
+title: Property Selling Cost Calculator | GC Wealth
+description: Estimate the cost of selling your property: agent commission, marketing, conveyancing and lender fees, and what you'll have left once your loan is paid off.
+path: /calculators/property-selling-cost
+crumb: Selling costs
+nav: calculators
+schema: calculator
+disclaimer: yes
+-->
+<!--head--><script src="/assets/js/calculators.js" defer></script><!--/head-->
+<section class="page-hero" style="padding-bottom:32px">
+  <div class="wrap"><div>
+    <h1>Property selling cost calculator</h1>
+    <p class="lede">Estimate what it costs to sell, and what you'll have left once your loan is paid off, so you can plan your next move.</p>
+  </div></div>
+</section>
+
+<section class="section-tight" style="padding-top:0">
+  <div class="wrap calc">
+    <form class="calc-form" data-calc="selling-costs" data-results="results" novalidate>
+      <div class="field full">
+        <label for="c-price">Expected sale price</label>
+        <div class="input-wrap"><span class="unit pre">$</span><input class="input" id="c-price" name="price" inputmode="decimal" value="850,000"></div>
+      </div>
+      <div class="field full">
+        <label for="c-commission">Agent commission, including GST</label>
+        <div class="input-wrap"><input class="input" id="c-commission" name="commission" inputmode="decimal" value="2.0" style="padding-right:40px"><span class="unit post">%</span></div>
+        <p class="hint">Commission is negotiable. Across Australia it averages about 2% of the sale price including GST. Use the rate your agent quotes.</p>
+      </div>
+      <div class="field">
+        <label for="c-marketing">Marketing and advertising</label>
+        <div class="input-wrap"><span class="unit pre">$</span><input class="input" id="c-marketing" name="marketing" inputmode="decimal" value="5,000"></div>
+        <p class="hint">Often 0.5% to 1% of the property's value.</p>
+      </div>
+      <div class="field">
+        <label for="c-legal">Conveyancing or legal fees</label>
+        <div class="input-wrap"><span class="unit pre">$</span><input class="input" id="c-legal" name="legal" inputmode="decimal" value="2,000"></div>
+        <p class="hint">Commonly $1,500 to $3,000 for sellers, plus searches and settlement fees.</p>
+      </div>
+      <div class="field">
+        <label for="c-auction">Auction costs <span>(optional)</span></label>
+        <div class="input-wrap"><span class="unit pre">$</span><input class="input" id="c-auction" name="auction" inputmode="decimal"></div>
+        <p class="hint">Often $400 to $1,000, if it isn't included in the commission.</p>
+      </div>
+      <div class="field">
+        <label for="c-prep">Getting ready to sell <span>(optional)</span></label>
+        <div class="input-wrap"><span class="unit pre">$</span><input class="input" id="c-prep" name="prep" inputmode="decimal"></div>
+        <p class="hint">Repairs, cleaning and styling. Styling is often $1,500 to $5,000.</p>
+      </div>
+      <div class="field full">
+        <label for="c-moving">Moving and other costs <span>(optional)</span></label>
+        <div class="input-wrap"><span class="unit pre">$</span><input class="input" id="c-moving" name="moving" inputmode="decimal"></div>
+      </div>
+      <h2 class="full calc-subhead">Your loan <span>(optional)</span></h2>
+      <div class="field full">
+        <label for="c-owing">Amount owing on the property</label>
+        <div class="input-wrap"><span class="unit pre">$</span><input class="input" id="c-owing" name="owing" inputmode="decimal"></div>
+      </div>
+      <div class="field">
+        <label for="c-discharge">Discharge and lender fees</label>
+        <div class="input-wrap"><span class="unit pre">$</span><input class="input" id="c-discharge" name="discharge" inputmode="decimal"></div>
+        <p class="hint">Often $150 to $600, including the government fee to remove the mortgage from the title.</p>
+      </div>
+      <div class="field">
+        <label for="c-break">Fixed rate break costs</label>
+        <div class="input-wrap"><span class="unit pre">$</span><input class="input" id="c-break" name="breakcost" inputmode="decimal"></div>
+        <p class="hint">Only if you're on a fixed rate. Your lender can quote this.</p>
+      </div>
+    </form>
+    <aside class="results" id="results" aria-labelledby="results-title">
+      <h2 id="results-title">Your selling costs</h2>
+      <div class="result-main" data-out="main" aria-live="polite"></div>
+      <div class="result-sub" data-out="sub" data-detail></div>
+      <ul class="result-list" data-detail>
+        <li>Agent commission <b data-out="commission"></b></li>
+        <li>Marketing and advertising <b data-out="marketing"></b></li>
+        <li>Conveyancing or legal <b data-out="legal"></b></li>
+        <li>Auction, preparation, moving and other <b data-out="other"></b></li>
+        <li>Lender fees and break costs <b data-out="lender"></b></li>
+        <li>Total selling costs <b data-out="total"></b></li>
+        <li data-show="loan">Paying off your loan <b data-out="owing"></b></li>
+        <li><span data-out="left-label">Left after selling costs</span> <b data-out="left"></b></li>
+      </ul>
+      <p class="result-note" data-detail>Capital gains tax, adjustments at settlement for rates and water, and the costs of your next purchase aren't included.</p>
+      <a class="btn btn-light" data-cta href="/get-started?goal=Buy%20my%20next%20home">Talk to a broker about your next move</a>
+    </aside>
+  </div>
+</section>
+
+<section class="section bg-mist" aria-labelledby="next-move-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="next-move-title">Selling to buy again, or rethinking your loan?</h2>
+      <p>Selling is often tied to a bigger decision about finance. These are the two we're asked about most.</p>
+    </div>
+    <ul class="needs" style="column-gap:64px">
+      <li><a href="/home-loans/bridging-loans"><h3>Buy before you sell</h3><p>A bridging loan can let you buy your next home before this one sells, so you're not rushed into either. We'll work through the costs and the risks with you.</p><span class="go" aria-hidden="true">›</span></a></li>
+      <li><a href="/home-loans/refinancing"><h3>Check your loan before you sell</h3><p>If you're selling because repayments have become hard to manage, it's worth checking whether a different loan or structure changes the numbers. Refinancing isn't possible for everyone, and we'll tell you plainly if it isn't.</p><span class="go" aria-hidden="true">›</span></a></li>
+    </ul>
+    <p class="small muted" style="margin-top:24px">Struggling with repayments right now? Talk to your lender's hardship team as early as you can: they must consider a request for hardship help. <a href="https://moneysmart.gov.au/home-loans/problems-paying-your-mortgage" rel="noopener">Moneysmart explains how it works</a>.</p>
+  </div>
+</section>
+
+<!--brokers-for:selling-->
+
+<section class="article" style="padding-top:32px">
+  <div class="wrap">
+    <div class="prose">
+      <!--byline-->
+      <h2>How this calculator works</h2>
+      <p>We add your agent's commission (as a share of the sale price) to the other costs you enter. If you add the amount owing on your loan, we take that and your lender's fees off the sale price too, to show roughly what you'd have left at settlement.</p>
+      <h2>Assumptions</h2>
+      <ul>
+        <li>The property sells for the price you enter, and commission is charged on that price.</li>
+        <li>Capital gains tax, settlement adjustments for council rates and water, and the costs of buying your next property aren't included.</li>
+      </ul>
+      <h2>Questions about selling costs</h2>
+      <div class="faq-list">
+        <details>
+          <summary>What are the main costs of selling a property?</summary>
+          <div><p>Agent commission is usually the biggest, followed by marketing, conveyancing and, if you have a loan, your lender's discharge fees. Repairs, styling, auction and moving costs depend on how you sell.</p></div>
+        </details>
+        <details>
+          <summary>How much is real estate agent commission?</summary>
+          <div><p>It's negotiable and varies by agent and area. Across Australia it averages about 2% of the sale price including GST, and state averages range from 1.81% in the ACT to 2.57% in Queensland. Commission is a percentage of the final sale price and is usually paid at settlement.</p></div>
+        </details>
+        <details>
+          <summary>Do I pay capital gains tax when I sell?</summary>
+          <div><p>Your main residence is generally exempt. If the property is an investment, or was rented out for part of the time you owned it, capital gains tax may apply. Talk to your accountant about your situation.</p></div>
+        </details>
+        <details>
+          <summary>Can I use the proceeds for my next purchase?</summary>
+          <div><p>Yes. What's left after selling costs and your loan can go towards your next deposit and costs. If you need to buy before your sale settles, a <a href="/home-loans/bridging-loans">bridging loan</a> can cover the gap. Our <a href="/calculators/borrowing-power">borrowing power</a> and <a href="/calculators/stamp-duty">stamp duty</a> calculators help plan the next step.</p></div>
+        </details>
+      </div>
+      <h2>Where these figures come from</h2>
+      <ul>
+        <li>National average commission: <a href="https://openagent.com.au/blog/cost-selling-house" rel="noopener">OpenAgent, cost of selling a house in 2026</a>.</li>
+        <li>State average commissions: <a href="https://www.canstar.com.au/home-loans/cost-selling-house" rel="noopener">Canstar</a>, using OpenAgent data from August 2026.</li>
+        <li>Marketing, auction, styling and discharge fee ranges: <a href="https://www.anz.com.au/personal/home-loans/anz-sell-ready/typical-costs/" rel="noopener">ANZ, typical costs of selling</a>.</li>
+        <li>Conveyancing: <a href="https://www.ljhooker.com.au/how-much-does-it-cost-to-sell-a-house" rel="noopener">LJ Hooker, November 2026</a>.</li>
+        <li>When commission is paid: <a href="https://www.localagentfinder.com.au/real-estate-selling-costs" rel="noopener">Local Agent Finder, 2026 fee breakdown</a>.</li>
+      </ul>
+    </div>
+    <!--include:talk-->
+  </div>
+</section>

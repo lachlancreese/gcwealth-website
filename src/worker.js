@@ -45,7 +45,6 @@ const MOVED = {
   "/calculators/loan-comparison-calculator": "/calculators/refinance",
   "/calculators/stamp-duty": "/calculators/stamp-duty",
   "/calculators/property-buying-cost": "/calculators/stamp-duty",
-  "/calculators/property-selling-cost": "/calculators",
   "/calculators/savings-goal": "/calculators/deposit",
   "/calculators/saving": "/calculators/deposit",
   "/calculators/compound-interest": "/calculators/deposit",

@@ -231,7 +231,7 @@ def run_checks():
             "income-tax": "/calculators/borrowing-power", "compound-interest": "/calculators/deposit",
             "savings-goal": "/calculators/deposit", "fortnightly-repayment": "/calculators/repayments",
             "loan-comparison-calculator": "/calculators/refinance", "lump-sum-repayment": "/calculators/extra-repayments",
-            "property-buying-cost": "/calculators/stamp-duty", "property-selling-cost": "/calculators",
+            "property-buying-cost": "/calculators/stamp-duty", "property-selling-cost": "/calculators/property-selling-cost",
             "rent-vs-buy": "/calculators/deposit", "credit-card": "/calculators",
             "how-long-to-repay-calculator": "/calculators/extra-repayments", "introductory-rate": "/calculators/repayments",
             "asset-leasing": "/business-finance/asset-finance", "reverse-mortgage": "/calculators",
@@ -384,6 +384,20 @@ def check_calculators(browser):
     pg.wait_for_timeout(200)
     if pg.locator("#c-rate").input_value() != "7.25":
         fail("borrowing power: a rate the visitor typed was replaced")
+    # Selling costs: $850,000 at 2% commission, $5,000 marketing, $2,000 conveyancing.
+    pg.goto(BASE + "/calculators/property-selling-cost")
+    pg.wait_for_timeout(200)
+    if pg.locator(".result-main").inner_text().strip() != "$24,000" or "2.8%" not in pg.locator("[data-out=sub]").inner_text() \
+            or pg.locator("[data-out=left]").inner_text().strip() != "$826,000" or pg.locator("[data-show=loan]").is_visible():
+        fail(f"selling costs: example shows {pg.locator('.result-main').inner_text()} / {pg.locator('[data-out=left]').inner_text()}, expected $24,000 and $826,000 left")
+    pg.fill("#c-owing", "500,000")
+    pg.fill("#c-discharge", "400")
+    pg.wait_for_timeout(150)
+    if pg.locator(".result-main").inner_text().strip() != "$24,400" or pg.locator("[data-out=left]").inner_text().strip() != "$325,600" \
+            or "your loan" not in pg.locator("[data-out=left-label]").inner_text():
+        fail(f"selling costs: with a $500,000 loan shows {pg.locator('.result-main').inner_text()} / {pg.locator('[data-out=left]').inner_text()}, expected $24,400 and $325,600")
+    if pg.locator(".brokers-for h3").count() != 3:
+        fail("selling costs: the refinancing and bridging brokers aren't listed")
     pg.goto(BASE + "/calculators/refinance")
     if any(pg.evaluate("[...document.querySelectorAll('input[name=current], input[name=newrate]')].map(i => i.value)")):
         fail("refinance: current and new rates should start blank")

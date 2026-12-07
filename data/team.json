@@ -255,6 +255,16 @@
         "brooke-juracic",
         "matthew-klein"
       ]
+    },
+    {
+      "key": "selling",
+      "label": "refinancing and bridging loans",
+      "goal": "",
+      "people": [
+        "steven-shaw",
+        "kirisome-auvaa",
+        "brooke-juracic"
+      ]
     }
   ],
   "_direct_note": "'direct' is who a visitor can contact straight away on /get-started, by the goal they pick (or the broker they came from). Every direct contact also emails the office a record. Goals with no one listed only offer the form.",
