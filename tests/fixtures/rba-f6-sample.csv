@@ -1,0 +1,13 @@
+F6 - HOUSING LENDING RATES
+Title,Lending rates; Housing credit; Outstanding; Owner-occupied; All loans; Large institutions,"Lending rates; Housing credit; Outstanding; Owner-occupied; Fixed-rate, by residual fixed term; Less than or equal to 3 years"
+Description,x,y
+Frequency,Monthly,Monthly
+Type,Original,Original
+Units,Per cent per annum,Per cent per annum
+
+
+Source,RBA,RBA
+Publication date,07-Dec-2026,07-Dec-2026
+Series ID,FLRHOOTL,FLRHOOTA,FLRHOOVL,FLRHOOVA,FLRHOOFA,FLRHOOFB,FLRHOOI,FLRHOOP,FLRHOFTL,FLRHOFTA,FLRHOFVL,FLRHOFVA,FLRHOFFA,FLRHOFFB,FLRHOFI,FLRHOFP,FLRHOLA,FLRHOLB,FLRHOVA,FLRHOVB,FLRHOVC,FLRHIOTL,FLRHIOTA,FLRHIOVL,FLRHIOVA,FLRHIOFA,FLRHIOFB,FLRHIOI,FLRHIOP,FLRHIFTL,FLRHIFTA,FLRHIFVL,FLRHIFVA,FLRHIFFA,FLRHIFFB,FLRHIFI,FLRHIFP,FLRHILA,FLRHILB,FLRHIVA,FLRHIVB,FLRHIVC
+30/09/2026,6.2,6.2,6.2,6.2,5.6,6.2,6.8,6.2,6.2,6.2,6.2,6.2,6.4,6.9,7.0,6.1,6.2,6.3,6.2,6.2,6.3,6.4,6.4,6.4,6.5,5.8,6.6,6.6,6.4,6.3,6.4,6.3,6.4,6.5,7.6,6.5,6.3,6.4,6.8,6.4,6.4,6.4
+31/10/2026,6.4,6.4,6.5,6.5,5.7,6.2,7.1,6.4,6.4,6.5,6.4,6.5,6.5,6.9,7.2,6.4,6.4,6.6,6.4,6.4,6.6,6.7,6.7,6.7,6.7,5.8,6.6,6.8,6.6,6.5,6.6,6.5,6.6,6.7,7.7,6.7,6.5,6.6,7.0,6.6,6.6,6.6

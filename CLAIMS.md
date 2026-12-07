@@ -45,9 +45,11 @@ where it appears, and the evidence. Update this file whenever a claim changes, a
 | Referral process: written agreement first; updates at first contact, lodgement, approval and settlement with client consent | /partners | Approved by Lachlan (17 Nov 2026); written agreements required by NCCP for regulated referrers (Connective) | 17 Nov 2026 |
 | Loan health check: complimentary, no obligation, no documents needed to start | /loan-health-check | Approved by Lachlan (17 Nov 2026); previous site offered a "complimentary loan health check" | 17 Nov 2026 |
 
-No interest rates or repayment figures are advertised anywhere on the site. Calculators never pre-fill a rate: visitors enter
-their own (tests/check.py fails if a rate is pre-filled). If any are added (including calculator defaults),
-a comparison rate and Connective's comparison rate warning must appear with equal prominence.
+No interest rates or repayment figures are advertised anywhere on the site. The borrowing power, repayments and
+extra repayments calculators start their rate field at the RBA's average variable rate on new loans (table F6,
+owner-occupier or investor), labelled on the page as an RBA average and not a quote; visitors can change it. The
+refinance calculator's rates start blank. Approved by Lachlan after checking with Connective, 8 Dec 2026
+(tests/check.py checks the labels, the figures and that refinance stays blank).
 
 | Head office phone 0494 438 042 is the number for everyone; Brooke's profile uses it too | Site-wide, guide PDF | Brooke, 19 Nov 2026 | 19 Nov 2026 |
 | Brooke's bio (SMSF lending, background in financial advisory administration, brokerage operations, residential construction and broking franchises), Kim's bio (finance career since 2011; Lending Specialist and Home Finance Manager at two major banks; investors, alt/low doc, developer land finance) and Nikki's role (Customer Support Specialist and Social Media Manager) | /team, profiles | Supplied by Brooke 19 Nov 2026; Brooke's "founder" kept as co-founder, US spellings changed to Australian, minor punctuation and wording edits ("ensuring ... paid off" softened to "helping keep ... can be paid off") | 19 Nov 2026 |
@@ -56,3 +58,4 @@ a comparison rate and Connective's comparison rate warning must appear with equa
 | Referral form (business with agreement): referrer confirms they've told the client about any fee, commission or benefit, and the client isn't charged for the referral | /partners, src/enquiry.js | NCCP Regulations reg 25(5) conditions (MFAA referrer exemption guide): referrer discloses benefits and can't charge the consumer a fee | 8 Dec 2026 |
 | Best interests duty described as covering home loans, investment loans and other personal lending, not business or commercial lending | /about, /team, home FAQ, /partners | NCCP Part 3-5A; ASIC RG 273 (duty applies to consumer credit, including residential investment, given by mortgage brokers; not commercial credit). Lachlan, 8 Dec 2026: Matthew (commercial) isn't covered | 8 Dec 2026 |
 | Get started direct contact: each call, text or email started there emails admin@ a record (broker, method, Queensland time, visitor's details) | /get-started, src/enquiry.js, data/team.json 'direct' | Lachlan, 8 Dec 2026, for commission record keeping | 8 Dec 2026 |
+| Calculator starting rates: 6.5% owner-occupier, 6.6% investor (October 2026) | Borrowing power, repayments, extra repayments | RBA table F6, new loans funded in the month, variable rate, all institutions (FLRHOFVA, FLRHIFVA), published 7 Dec 2026; refreshed live from the RBA | 8 Dec 2026 |

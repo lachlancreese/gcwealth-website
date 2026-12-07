@@ -363,14 +363,36 @@ def check_calculators(browser):
     pg.goto(BASE + "/calculators/stamp-duty/act")
     if pg.locator("#c-state").input_value() != "ACT":
         fail("stamp duty: the ACT page doesn't start on the ACT")
-    # No calculator may show a pre-filled interest rate (comparison rate rule).
-    for path in ["/calculators/repayments", "/calculators/borrowing-power", "/calculators/extra-repayments", "/calculators/refinance"]:
+    # Rate fields start at the RBA's average on new loans (data/rates.json), labelled as an average and not a quote.
+    # The refinance calculator's rates start blank.
+    rates_data = json.loads((ROOT / "data" / "rates.json").read_text())
+    for path in ["/calculators/repayments", "/calculators/borrowing-power", "/calculators/extra-repayments"]:
         pg.goto(BASE + path)
-        rates = pg.evaluate("[...document.querySelectorAll('input[name=rate], input[name=current], input[name=newrate]')].map(i => i.value)")
-        if any(rates):
-            fail(f"{path}: an interest rate is pre-filled ({rates})")
-        if "Enter" not in pg.locator(".result-main").inner_text():
-            fail(f"{path}: results should ask for a rate before showing figures")
+        pg.wait_for_timeout(300)
+        if pg.locator("#c-rate").input_value() != rates_data["avg_rate_owner"]:
+            fail(f"{path}: rate should start at the RBA owner-occupier average {rates_data['avg_rate_owner']}, shows {pg.locator('#c-rate').input_value()!r}")
+        hint = pg.locator("[data-avg-hint]").inner_text()
+        if "not a quote" not in hint or rates_data["avg_rate_month"] not in hint or "RBA" not in hint:
+            fail(f"{path}: the pre-filled rate isn't labelled as an RBA average and not a quote")
+    pg.goto(BASE + "/calculators/borrowing-power")
+    pg.locator("label", has_text="An investment").click()
+    pg.wait_for_timeout(200)
+    if pg.locator("#c-rate").input_value() != rates_data["avg_rate_investor"] or "investment" not in pg.locator("[data-avg-hint]").inner_text():
+        fail("borrowing power: choosing an investment doesn't switch to the RBA investor average")
+    pg.fill("#c-rate", "7.25")
+    pg.locator("label", has_text="A home to live in").click()
+    pg.wait_for_timeout(200)
+    if pg.locator("#c-rate").input_value() != "7.25":
+        fail("borrowing power: a rate the visitor typed was replaced")
+    pg.goto(BASE + "/calculators/refinance")
+    if any(pg.evaluate("[...document.querySelectorAll('input[name=current], input[name=newrate]')].map(i => i.value)")):
+        fail("refinance: current and new rates should start blank")
+    r = subprocess.run(["node", "--input-type=module", "-e",
+        "import { parseF6 } from './src/lending-rates.js'; import fs from 'fs';"
+        "console.log(JSON.stringify(parseF6(fs.readFileSync('tests/fixtures/rba-f6-sample.csv', 'utf8'))))"],
+        cwd=ROOT, capture_output=True, text=True)
+    if r.stdout.strip() != '{"owner":"6.5","investor":"6.6","month":"October 2026"}':
+        fail(f"lending rates: RBA table F6 sample parsed as {r.stdout.strip() or r.stderr[-200:]}")
     pg.goto(BASE + "/calculators/repayments")
     pg.fill("#c-rate", "6")
     pg.wait_for_timeout(200)

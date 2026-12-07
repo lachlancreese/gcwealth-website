@@ -2,6 +2,7 @@
 // Pages and /api/* run through here first (see run_worker_first in wrangler.jsonc); /assets/* is served directly.
 import { handleEnquiry } from "./enquiry.js";
 import { handleCashRate } from "./cash-rate.js";
+import { handleLendingRates } from "./lending-rates.js";
 import brand from "../brand.json";
 
 const HOST = new URL(brand.site).hostname;
@@ -107,6 +108,7 @@ async function handle(request, env, ctx) {
     }
 
     if (url.pathname === "/api/cash-rate") return handleCashRate(request, ctx);
+    if (url.pathname === "/api/lending-rates") return handleLendingRates(request, ctx);
 
     if (request.method === "GET" || request.method === "HEAD") {
       // Tidy addresses: no trailing slash, no ".html", no "/index".

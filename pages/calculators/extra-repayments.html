@@ -24,7 +24,8 @@ disclaimer: yes
       </div>
       <div class="field">
         <label for="c-rate">Interest rate</label>
-        <div class="input-wrap"><input class="input" id="c-rate" name="rate" inputmode="decimal" placeholder="Enter rate" style="padding-right:40px"><span class="unit post">%</span></div>
+        <div class="input-wrap"><input class="input" id="c-rate" name="rate" inputmode="decimal" value="{{rates.avg_rate_owner}}" data-avg data-avg-investor="{{rates.avg_rate_investor}}" data-avg-month="{{rates.avg_rate_month}}" style="padding-right:40px"><span class="unit post">%</span></div>
+        <p class="hint" data-avg-hint>Filled in with the RBA's average variable rate on new <span data-avg-kind>owner-occupier</span> loans (<span data-avg-month>{{rates.avg_rate_month}}</span>). It's an average, not a quote: change it to your own rate.</p>
       </div>
       <div class="field">
         <label for="c-years">Years remaining</label>

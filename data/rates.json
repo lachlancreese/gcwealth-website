@@ -51,5 +51,9 @@
   "apra_dti_share": "20",
   "apra_checked": "17 November 2026",
   "apra_last_update": "28 May 2026",
-  "next_decision_date": "2026-12-08"
+  "next_decision_date": "2026-12-08",
+  "_avg_rate_note": "Calculator rate fields start at the RBA's average variable rate on new loans (table F6: FLRHOFVA owner-occupier, FLRHIFVA investor). The site reads the latest month live (/api/lending-rates); these are the built-in fallback. Update monthly with the cash rate.",
+  "avg_rate_owner": "6.5",
+  "avg_rate_investor": "6.6",
+  "avg_rate_month": "October 2026"
 }

@@ -1,6 +1,7 @@
 // GC Wealth calculators. Each calculator is a <form data-calc="name"> with a results panel [data-results].
-// Interest rates are never pre-filled: an advertised rate needs a comparison rate (Connective / National Credit Code),
-// so the visitor always enters their own. Figures to update each year are in RULES below.
+// Rate fields marked data-avg start at the RBA's average variable rate on new loans (built in from data/rates.json,
+// refreshed from /api/lending-rates), labelled as an average and not a quote. Once a visitor types their own rate it's
+// left alone. The refinance calculator's rates always start blank. Figures to update each year are in RULES below.
 (() => {
   const RULES = {
     // Australian resident tax rates 2026-27 (ATO): [threshold, base tax, marginal rate]
@@ -376,6 +377,44 @@
       cta(panel, first ? "Buy my first home" : "Buy my next home", band(price - deposit));
     },
   };
+
+  // Average rates: owner-occupier unless the borrowing power calculator is set to an investment.
+  const AVG = { owner: "", investor: "", month: "" };
+  const avgFields = [...document.querySelectorAll("input[data-avg]")];
+  if (avgFields.length) {
+    const built = avgFields[0].dataset;
+    AVG.owner = avgFields[0].value;
+    AVG.investor = built.avgInvestor || AVG.owner;
+    AVG.month = built.avgMonth || "";
+  }
+  const applyAvg = (input) => {
+    if (input.dataset.edited) return;
+    const form = input.form;
+    const invest = form && form.elements.purpose && val(form, "purpose") === "invest";
+    input.value = invest ? AVG.investor : AVG.owner;
+    const hint = input.closest(".field").querySelector("[data-avg-hint]");
+    if (hint) {
+      hint.querySelector("[data-avg-kind]").textContent = invest ? "investment" : "owner-occupier";
+      if (AVG.month) hint.querySelector("[data-avg-month]").textContent = AVG.month;
+    }
+  };
+  avgFields.forEach((input) => {
+    input.addEventListener("input", (e) => {
+      if (!e.isTrusted) return;
+      input.dataset.edited = "1";
+      const hint = input.closest(".field").querySelector("[data-avg-hint]");
+      if (hint) hint.hidden = true;
+    });
+    if (input.form) input.form.addEventListener("change", (e) => { if (e.target.name === "purpose") { applyAvg(input); input.form.dispatchEvent(new Event("input")); } });
+    applyAvg(input);
+  });
+  if (avgFields.length) {
+    fetch("/api/lending-rates").then((r) => r.json()).then((d) => {
+      if (!d || !d.ok) return;
+      Object.assign(AVG, { owner: d.owner, investor: d.investor, month: d.month });
+      avgFields.forEach((input) => { applyAvg(input); if (input.form) input.form.dispatchEvent(new Event("input")); });
+    }).catch(() => {});
+  }
 
   document.querySelectorAll("form[data-calc]").forEach((form) => {
     const fn = CALCS[form.dataset.calc];
