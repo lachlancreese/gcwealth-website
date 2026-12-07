@@ -12,6 +12,7 @@ const HOST = new URL(brand.site).hostname;
 const MOVED = {
   "/home": "/",
   "/accessibility-statement": "/accessibility",
+  "/credit-guide": "/privacy",
   "/global-styles": "/",
   "/services": "/home-loans",
   "/knowledge": "/",

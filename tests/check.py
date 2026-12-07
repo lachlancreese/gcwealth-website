@@ -131,7 +131,7 @@ def main():
 def page_list():
     sitemap = (ROOT / "public" / "sitemap.xml").read_text()
     paths = [re.sub(r"^https?://[^/]+", "", u) or "/" for u in re.findall(r"<loc>(.*?)</loc>", sitemap)]
-    hidden = ["/thanks", "/privacy", "/credit-guide"]
+    hidden = ["/thanks", "/privacy"]
     return paths + [p for p in hidden if p not in paths]
 
 
