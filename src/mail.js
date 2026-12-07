@@ -49,9 +49,8 @@ export async function overLimit(bucket, key, max, seconds) {
 }
 
 // Small print on every email to the public, from Connective's "Advertising requirements" (email signature section).
-// Each line has a plain-text and an HTML form. In HTML the web addresses are short links rather than printed in full:
-// some email security systems rewrite printed addresses into very long links that stretch the layout.
-const site = brand.site.replace("https://", "");
+// Each line has a plain-text and an HTML form. In HTML the web addresses become worded links ("privacy policy",
+// "Scamwatch"): some email security systems rewrite printed addresses into very long links that stretch the layout.
 const FOOTER = [
   {
     text: `${brand.name} is a trading name of ${brand.legal_name} (ABN ${brand.abn}). ${brand.licence.line}`,
@@ -63,20 +62,21 @@ const FOOTER = [
       "communications (you may opt out at any time). Your information may be shared with our credit licensee (Connective Credit Services " +
       "Pty Ltd ABN 51 143 651 496), your chosen lenders, and relevant service providers. We do not sell or rent your data. For details on " +
       `accessing or correcting your information or making a complaint, contact us or visit ${brand.site}/privacy.`,
-    link: [`${brand.site}/privacy.`, `${brand.site}/privacy`, `${site}/privacy`],
+    link: [`visit ${brand.site}/privacy.`, `${brand.site}/privacy`, "read our ", "privacy policy"],
   },
   {
     text:
       "We will never ask you to transfer money or make payments via email. If you receive such a request, do not respond and contact us " +
       "directly. Learn more at www.scamwatch.gov.au.",
-    link: ["www.scamwatch.gov.au.", "https://www.scamwatch.gov.au", "scamwatch.gov.au"],
+    link: ["www.scamwatch.gov.au.", "https://www.scamwatch.gov.au", "", "Scamwatch"],
   },
 ];
 const footerHtml = ({ text, link }) => {
   if (!link) return esc(text);
-  const [printed, href, label] = link;
+  // [printed address in the text, link target, words before the link, link words]
+  const [printed, href, before, label] = link;
   const at = text.lastIndexOf(printed);
-  return `${esc(text.slice(0, at))}<a href="${href}" style="color:#5B6B72">${esc(label)}</a>.`;
+  return `${esc(text.slice(0, at) + before)}<a href="${href}" style="color:#5B6B72">${esc(label)}</a>.`;
 };
 
 // The customer email layout: a heading, short paragraphs, the team sign-off and the licence line. All text is escaped.
@@ -92,7 +92,7 @@ export function customerEmail({ heading, paragraphs, after = [] }) {
 <h1 style="margin:0 0 20px;font:600 26px/1.25 Arial,Helvetica,sans-serif;color:${c.navy}">${esc(heading)}</h1>
 ${paragraphs.map(p).join("\n")}
 ${after.map(p).join("\n")}
-<p style="margin:24px 0 24px;font:16px/1.5 Arial,Helvetica,sans-serif;color:${c.ink}">The ${esc(brand.name)} team<br><span style="color:#5B6B72;font-size:14px"><a href="tel:${brand.phone_tel}" style="color:#5B6B72">${esc(brand.phone)}</a> &nbsp;|&nbsp; <a href="${brand.site}" style="color:#5B6B72">${esc(site)}</a></span></p>
+<p style="margin:24px 0 24px;font:16px/1.5 Arial,Helvetica,sans-serif;color:${c.ink}">The ${esc(brand.name)} team<br><span style="color:#5B6B72;font-size:14px"><a href="tel:${brand.phone_tel}" style="color:#5B6B72">${esc(brand.phone)}</a> &nbsp;|&nbsp; <a href="${brand.site}" style="color:#5B6B72">Visit our website</a></span></p>
 ${FOOTER.map((f) => `<p style="margin:0 0 10px;font:11px/1.5 Arial,Helvetica,sans-serif;color:#5B6B72">${footerHtml(f)}</p>`).join("\n")}
 <div style="height:18px"></div>
 </td></tr></table>

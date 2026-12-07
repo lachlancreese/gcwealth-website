@@ -655,7 +655,7 @@ def check_forms(browser):
         if 'src="cid:gcw-logo"' not in auto["html"] or len(logo) != 1 or not logo[0].get("content"):
             fail("get started: auto-reply logo isn't embedded")
         visible = re.sub(r"<[^>]+>", " ", auto["html"])
-        if re.search(r"https?://|www\.", visible):
+        if re.search(r"https?://|www\.|\.com\.au|\.gov\.au", visible):
             fail("get started: auto-reply prints a full web address (email security can turn it into a very long link)")
         (OUT / "email-auto-reply.html").write_text(auto["html"])
         (OUT / "email-team.html").write_text(team["html"])
