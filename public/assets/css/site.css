@@ -340,6 +340,9 @@ textarea.input { min-height: 128px; resize: vertical; }
 .input[aria-invalid="true"] { border-color: #B42318; }
 .field-error { color: #B42318; font-size: 0.9375rem; margin: 6px 0 0; }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+/* Form parts that depend on an earlier choice (data-when): they sit in the form grid as if unwrapped. */
+.when { display: contents; }
+.when[hidden] { display: none; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s1); }
 .chip { position: relative; display: inline-flex; }
 .chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }

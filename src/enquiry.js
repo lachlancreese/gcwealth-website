@@ -17,6 +17,8 @@ export function validPhone(raw) {
 }
 
 const TYPES = ["contact", "get-started", "newsletter", "health-check", "referral", "guide"];
+// Referral form: a business partner with an agreement, a business asking for one (no client details), or a friend or relative.
+const REFERRAL_KINDS = ["agreement", "setup", "personal"];
 const GUIDE_PATH = "/assets/guides/gc-wealth-first-home-buyer-guide.pdf";
 
 export async function handleEnquiry(request, env) {
@@ -65,17 +67,28 @@ export async function handleEnquiry(request, env) {
     client_name: field("client_name", 120),
     client_phone: field("client_phone", 40),
     client_email: field("client_email", 200),
-    wants_agreement: field("wants_agreement", 10),
+    referral_kind: field("referral_kind", 20),
     updates: field("updates", 10),
     broker: field("broker", 80),
   };
 
   if (!validEmail(d.email)) return reply(false, 422, "Enter a valid email address.");
   if (type === "referral") {
-    if (!d.partner_name || !d.client_name) return reply(false, 422, "Please add your name and your client's name.");
-    if (!validPhone(d.phone) || !validPhone(d.client_phone)) return reply(false, 422, "Enter valid phone numbers for you and your client.");
-    if (d.client_email && !validEmail(d.client_email)) return reply(false, 422, "Check your client's email address.");
-    if (d.consent !== "yes") return reply(false, 422, "Please confirm your client has agreed to you sharing their details.");
+    // Business referrers need a referral agreement before they pass on a client's details (NCCP Regulations reg 25(5)).
+    // Without one, we only take the referrer's details to set an agreement up. Friends and family don't need one.
+    if (!REFERRAL_KINDS.includes(d.referral_kind)) return reply(false, 422, "Please choose which describes you.");
+    if (!d.partner_name) return reply(false, 422, "Please add your name.");
+    if (!validPhone(d.phone)) return reply(false, 422, "Enter a valid phone number.");
+    if (d.referral_kind !== "personal" && !d.partner_business) return reply(false, 422, "Please add your business name.");
+    if (d.referral_kind === "personal") d.partner_business = d.partner_type = "";
+    if (d.referral_kind === "setup") {
+      d.client_name = d.client_phone = d.client_email = d.goal = d.consent = "";
+    } else {
+      if (!d.client_name) return reply(false, 422, "Please add the name of the person you're referring.");
+      if (!validPhone(d.client_phone)) return reply(false, 422, "Enter a valid phone number for the person you're referring.");
+      if (d.client_email && !validEmail(d.client_email)) return reply(false, 422, "Check the email address of the person you're referring.");
+      if (d.consent !== "yes") return reply(false, 422, "Please confirm they've agreed to you sharing their details.");
+    }
   } else if (type === "guide") {
     if (!d.name) return reply(false, 422, "Please add your name.");
   } else if (type !== "newsletter") {
@@ -88,7 +101,8 @@ export async function handleEnquiry(request, env) {
 
   if (!env.RESEND_API_KEY || !env.TO_EMAIL || !env.FROM_EMAIL) return reply(false, 500, "Email isn't set up yet.");
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  if (await overLimit("enquiry-ip", ip, 8, 3600)) return reply(false, 429, "Too many messages from here just now.");
+  // ENQUIRY_IP_LIMIT is only set when testing locally (tests/check.py sends more than a visitor would).
+  if (await overLimit("enquiry-ip", ip, Number(env.ENQUIRY_IP_LIMIT) || 8, 3600)) return reply(false, 429, "Too many messages from here just now.");
   if (await overLimit("enquiry-email", d.email.toLowerCase(), 4, 3600)) return reply(false, 429, "Too many messages from this email address just now.");
 
   let team;
@@ -114,13 +128,27 @@ export async function handleEnquiry(request, env) {
         ["Loan is for", d.situation], ["Main reason", d.goal], ["Name", d.name], ["Email", d.email], ["Phone", d.phone], ["Agreed to be contacted", "Yes"],
       ]),
     };
-  } else if (type === "referral") {
+  } else if (type === "referral" && d.referral_kind === "setup") {
     team = {
-      subject: `New referral from ${d.partner_name}${d.partner_business ? " (" + d.partner_business + ")" : ""}: ${d.client_name}`,
+      subject: `Referral agreement request: ${d.partner_name}${d.partner_business ? " (" + d.partner_business + ")" : ""}`,
+      ...detailsTable("Referral agreement request", [
+        ["Name", d.partner_name], ["Business", d.partner_business], ["Profession", d.partner_type], ["Email", d.email], ["Phone", d.phone],
+        ["Notes", d.message], ["Asked for", "A written referral agreement. The form takes no client details until one is in place."],
+      ]),
+    };
+  } else if (type === "referral") {
+    const personal = d.referral_kind === "personal";
+    team = {
+      subject: `New referral from ${d.partner_name}${personal ? " (friend or family)" : d.partner_business ? " (" + d.partner_business + ")" : ""}: ${d.client_name}`,
       ...detailsTable("Referral", [
-        ["Partner", d.partner_name], ["Business", d.partner_business], ["Profession", d.partner_type], ["Partner email", d.email], ["Partner phone", d.phone],
-        ["Client", d.client_name], ["Client phone", d.client_phone], ["Client email", d.client_email], ["Needs", d.goal], ["Notes", d.message],
-        ["Client consent to share details", "Confirmed by partner"], ["Referral agreement", d.wants_agreement === "yes" ? "NOT YET IN PLACE: set one up before acting on the referral" : "Partner indicated one is in place (check)"],
+        ["Referred by", d.partner_name],
+        ...(personal ? [] : [["Business", d.partner_business], ["Profession", d.partner_type]]),
+        ["Their email", d.email], ["Their phone", d.phone],
+        ["Referring", d.client_name], ["Phone", d.client_phone], ["Email", d.client_email], ["Needs", d.goal], ["Notes", d.message],
+        ["Consent to share details", "Confirmed by the referrer"],
+        ["Referred as", personal
+          ? "Friend or family member, not through a business"
+          : "Business partner who says a referral agreement is in place: check the referrer register before acting"],
       ]),
     };
   } else if (type === "guide") {
@@ -161,12 +189,22 @@ export function autoReply(env, type, d) {
     });
     return { ...customerSender(env), to: [d.email], subject: "Your first home buyer guide", html: mail.html, text: mail.text, attachments: mail.attachments };
   }
+  if (type === "referral" && d.referral_kind === "setup") {
+    mail = customerEmail({
+      heading: `Thanks${d.partner_name ? ", " + d.partner_name.split(/\s+/)[0] : ""}. We'll be in touch.`,
+      paragraphs: [
+        "We'll contact you shortly to set up a written referral agreement with your business.",
+        "Once it's in place, you can refer clients through our website or by calling us. Please don't send us any client details until then.",
+      ],
+      after: [`Questions? Reply to this email or call us on ${BRAND.phone}.`],
+    });
+    return { ...customerSender(env), to: [d.email], subject: "Setting up your referral agreement", html: mail.html, text: mail.text, attachments: mail.attachments };
+  }
   if (type === "referral") {
     mail = customerEmail({
       heading: `Thanks${d.partner_name ? ", " + d.partner_name.split(/\s+/)[0] : ""}. We've got your referral.`,
       paragraphs: [
-        `A broker will contact ${d.client_name || "your client"} shortly, and we'll let you know once the first conversation has happened.`,
-        ...(d.wants_agreement === "yes" ? ["We'll also be in touch to set up a referral agreement before we act on the referral."] : []),
+        `A broker will contact ${d.client_name || "them"} shortly, and we'll let you know once the first conversation has happened.`,
       ],
       after: [`Questions? Reply to this email or call us on ${BRAND.phone}.`],
     });

@@ -24,7 +24,7 @@
 <link rel="preload" href="/assets/fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/figtree-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>:root{--navy:#144154;--blue:#246C8F;--sky:#3D8EB9;--mist:#EAF2F6;--sand:#F4F0E9;--ink:#0F2833;--text:#33454D;}</style>
-<link rel="stylesheet" href="/assets/css/site.css?v=c11c67fae7">
+<link rel="stylesheet" href="/assets/css/site.css?v=e0cf04a3fc">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -176,84 +176,104 @@
     <div>
       <h2 id="refer-title">Refer a client</h2>
       <p class="lede">Send us your client's details and what they need. We'll take it from there and keep you posted.</p>
-      <p>Not set up as a partner yet? Tick the box on the form, or call us on <a href="tel:+61494438042">0494 438 042</a>, and we'll organise a referral agreement first.</p>
+      <p>Not set up as a partner yet? Choose "Business, no agreement yet" on the form, or call us on <a href="tel:+61494438042">0494 438 042</a>. We'll organise a referral agreement with your business before you send us any client details.</p>
+      <p>Referring a friend or family member? You don't need an agreement, just their OK to share their details with us.</p>
     </div>
     <div class="form-panel">
       <form class="form" id="referral-form" action="/api/enquiry" method="post" data-ajax data-done="/thanks" data-phone="0494 438 042" novalidate>
         <input type="hidden" name="type" value="referral">
-        <h3 class="full" style="margin:0">About you</h3>
-        <div class="field">
-          <label for="r-name">Your name</label>
-          <input class="input" id="r-name" name="partner_name" type="text" autocomplete="name" required>
+        <fieldset class="full">
+          <legend>Which describes you?</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="referral_kind" value="agreement"><span>Business with a referral agreement</span></label>
+            <label class="chip"><input type="radio" name="referral_kind" value="setup"><span>Business, no agreement yet</span></label>
+            <label class="chip"><input type="radio" name="referral_kind" value="personal"><span>Friend or family member</span></label>
+          </div>
+        </fieldset>
+        <div class="when" data-when="referral_kind=agreement,setup,personal">
+          <h3 class="full" style="margin:8px 0 0">About you</h3>
+          <div class="field">
+            <label for="r-name">Your name</label>
+            <input class="input" id="r-name" name="partner_name" type="text" autocomplete="name" required>
+          </div>
+          <div class="when" data-when="referral_kind=agreement,setup">
+            <div class="field">
+              <label for="r-business">Business</label>
+              <input class="input" id="r-business" name="partner_business" type="text" autocomplete="organization" required>
+            </div>
+            <div class="field">
+              <label for="r-type">Your profession</label>
+              <select class="input" id="r-type" name="partner_type">
+                <option>Accountant</option>
+                <option>Financial planner</option>
+                <option>Buyer's agent</option>
+                <option>Real estate agent</option>
+                <option>Builder or developer</option>
+                <option>Solicitor or conveyancer</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="r-email">Your email</label>
+            <input class="input" id="r-email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="r-phone">Your phone</label>
+            <input class="input" id="r-phone" name="phone" type="tel" autocomplete="tel" required>
+          </div>
         </div>
-        <div class="field">
-          <label for="r-business">Business</label>
-          <input class="input" id="r-business" name="partner_business" type="text" autocomplete="organization" required>
+        <div class="when" data-when="referral_kind=setup">
+          <p class="full" style="margin:0">We'll contact you to set up a written referral agreement with your business. Please don't include any client details yet. Once the agreement is in place, you can refer clients here or by phone.</p>
         </div>
-        <div class="field">
-          <label for="r-type">Your profession</label>
-          <select class="input" id="r-type" name="partner_type">
-            <option>Accountant</option>
-            <option>Financial planner</option>
-            <option>Buyer's agent</option>
-            <option>Real estate agent</option>
-            <option>Builder or developer</option>
-            <option>Solicitor or conveyancer</option>
-            <option>Other</option>
-          </select>
+        <div class="when" data-when="referral_kind=agreement,personal">
+          <h3 class="full" style="margin:8px 0 0">Who you're referring</h3>
+          <div class="field">
+            <label for="r-client">Their name</label>
+            <input class="input" id="r-client" name="client_name" type="text" required>
+          </div>
+          <div class="field">
+            <label for="r-client-phone">Their phone</label>
+            <input class="input" id="r-client-phone" name="client_phone" type="tel" required>
+          </div>
+          <div class="field">
+            <label for="r-client-email">Their email <span>(optional)</span></label>
+            <input class="input" id="r-client-email" name="client_email" type="email">
+          </div>
+          <div class="field">
+            <label for="r-need">What they need</label>
+            <select class="input" id="r-need" name="goal">
+              <option>Buying a home</option>
+              <option>Investment property</option>
+              <option>Refinance</option>
+              <option>Construction</option>
+              <option>Commercial property</option>
+              <option>Business or asset finance</option>
+              <option>SMSF lending</option>
+              <option>Not sure yet</option>
+            </select>
+          </div>
         </div>
-        <div class="field">
-          <label for="r-email">Your email</label>
-          <input class="input" id="r-email" name="email" type="email" autocomplete="email" required>
+        <div class="when" data-when="referral_kind=agreement,setup,personal">
+          <div class="field full">
+            <label for="r-notes">Anything we should know? <span>(optional)</span></label>
+            <textarea class="input" id="r-notes" name="message" rows="4"></textarea>
+          </div>
         </div>
-        <div class="field full">
-          <label for="r-phone">Your phone</label>
-          <input class="input" id="r-phone" name="phone" type="tel" autocomplete="tel" required>
+        <div class="when" data-when="referral_kind=agreement,personal">
+          <label class="consent full" for="r-consent">
+            <input id="r-consent" name="consent" type="checkbox" value="yes" required>
+            <span>They've agreed to me sharing their details with GC Wealth so a broker can contact them.</span>
+          </label>
         </div>
-        <h3 class="full" style="margin:8px 0 0">Your client</h3>
-        <div class="field">
-          <label for="r-client">Client's name</label>
-          <input class="input" id="r-client" name="client_name" type="text" required>
-        </div>
-        <div class="field">
-          <label for="r-client-phone">Client's phone</label>
-          <input class="input" id="r-client-phone" name="client_phone" type="tel" required>
-        </div>
-        <div class="field">
-          <label for="r-client-email">Client's email <span>(optional)</span></label>
-          <input class="input" id="r-client-email" name="client_email" type="email">
-        </div>
-        <div class="field">
-          <label for="r-need">What they need</label>
-          <select class="input" id="r-need" name="goal">
-            <option>Buying a home</option>
-            <option>Investment property</option>
-            <option>Refinance</option>
-            <option>Construction</option>
-            <option>Commercial property</option>
-            <option>Business or asset finance</option>
-            <option>SMSF lending</option>
-            <option>Not sure yet</option>
-          </select>
-        </div>
-        <div class="field full">
-          <label for="r-notes">Anything we should know? <span>(optional)</span></label>
-          <textarea class="input" id="r-notes" name="message" rows="4"></textarea>
-        </div>
-        <label class="consent full" for="r-consent">
-          <input id="r-consent" name="consent" type="checkbox" value="yes" required>
-          <span>My client has agreed to me sharing their details with GC Wealth so a broker can contact them.</span>
-        </label>
-        <label class="consent full" for="r-agreement">
-          <input id="r-agreement" name="wants_agreement" type="checkbox" value="yes">
-          <span>I don't have a referral agreement with GC Wealth yet. Please contact me to set one up.</span>
-        </label>
         <div class="hp" aria-hidden="true"><label>Leave this blank <input name="website" tabindex="-1" autocomplete="off"></label></div>
-        <div class="form-actions full">
-          <button class="btn" type="submit">Send referral</button>
-          <p class="form-status" role="status" aria-live="polite"></p>
+        <div class="when" data-when="referral_kind=agreement,setup,personal">
+          <div class="form-actions full">
+            <button class="btn" type="submit"><span class="when" data-when="referral_kind=agreement,personal">Send referral</span><span class="when" data-when="referral_kind=setup">Request a referral agreement</span></button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </div>
+          <p class="collect full">We use these details to respond to you, to contact anyone you refer about their finance, and to keep you updated with their consent. See our <a href="/privacy">privacy policy</a>.</p>
         </div>
-        <p class="collect full">We use these details to contact your client about their finance and to keep you updated with their consent. See our <a href="/privacy">privacy policy</a>.</p>
       </form>
     </div>
   </div>
@@ -344,6 +364,6 @@
   </div>
 </footer>
 
-<script src="/assets/js/site.js?v=39609b8f6d" defer></script>
+<script src="/assets/js/site.js?v=1472610a1f" defer></script>
 </body>
 </html>

@@ -83,7 +83,7 @@ function setError(input, message) {
 function checkFields(scope) {
   let first = null;
   scope.querySelectorAll("input, textarea, select").forEach((el) => {
-    if (el.closest(".hp") || el.type === "hidden" || el.type === "radio") return;
+    if (el.closest(".hp") || el.type === "hidden" || el.type === "radio" || el.disabled) return;
     let message = "";
     const value = el.type === "checkbox" ? el.checked : el.value.trim();
     if (el.required && !value) {
@@ -98,6 +98,25 @@ function checkFields(scope) {
   if (first) first.focus();
   return !first;
 }
+
+// Form parts that depend on an earlier choice: data-when="name=value1,value2". Until a matching option is picked
+// they're hidden and their fields disabled, so they're skipped by the checks and not sent.
+document.querySelectorAll("form").forEach((form) => {
+  const parts = [...form.querySelectorAll("[data-when]")];
+  if (!parts.length) return;
+  const update = () => {
+    parts.forEach((el) => {
+      const [name, values] = el.dataset.when.split("=");
+      const picked = form.querySelector(`input[name="${name}"]:checked`);
+      el.hidden = !picked || !values.split(",").includes(picked.value);
+    });
+    form.querySelectorAll("[data-when] input, [data-when] select, [data-when] textarea, [data-when] button").forEach((c) => {
+      c.disabled = !!c.closest("[data-when][hidden]");
+    });
+  };
+  form.addEventListener("change", (e) => { if (e.target.type === "radio") update(); });
+  update();
+});
 
 document.querySelectorAll("form[data-ajax]").forEach((form) => {
   const status = form.querySelector(".form-status");
@@ -135,7 +154,7 @@ document.querySelectorAll("form[data-ajax]").forEach((form) => {
     e.preventDefault();
     if (!checkFields(form)) return;
     const button = form.querySelector('button[type="submit"]');
-    const label = button.textContent;
+    const label = button.innerHTML;
     button.disabled = true;
     button.textContent = "Sending…";
     if (status) { status.textContent = ""; status.className = "form-status"; }
@@ -160,7 +179,7 @@ document.querySelectorAll("form[data-ajax]").forEach((form) => {
       }
     } finally {
       button.disabled = false;
-      button.textContent = label;
+      button.innerHTML = label;
     }
   });
 });

@@ -107,7 +107,7 @@ def main():
     os.environ["WRANGLER_SEND_METRICS"] = "false"
     dev = subprocess.Popen(
         ["npx", "wrangler", "dev", "--port", str(PORT), "--ip", "127.0.0.1",
-         "--var", "RESEND_API_KEY:test", "--var", f"RESEND_URL:http://127.0.0.1:{MAIL_PORT}/emails",
+         "--var", "RESEND_API_KEY:test", "--var", "ENQUIRY_IP_LIMIT:50", "--var", f"RESEND_URL:http://127.0.0.1:{MAIL_PORT}/emails",
          "--persist-to", tempfile.mkdtemp(prefix="gcw-check-")],  # fresh state, so the form limits start at zero
         cwd=ROOT, stdout=open(OUT / "wrangler.log", "w"), stderr=subprocess.STDOUT, start_new_session=True)
     try:
@@ -709,9 +709,41 @@ def check_forms(browser):
     if len(sent_mail) != 2 or "Example Bank" not in sent_mail[0]["html"]:
         fail("health check: emails missing or incomplete")
 
-    # Referral: partner gets the confirmation, the client is not emailed.
+    # Referrals. A business without an agreement can only ask for one: no client details are shown, sent or accepted.
     sent_mail.clear()
     pg.goto(BASE + "/partners")
+    if pg.locator("#r-client").is_visible() or pg.locator("#r-name").is_visible():
+        fail("referral: form fields show before choosing which describes you")
+    pg.locator("#referral-form label.chip", has_text="Business, no agreement yet").click()
+    if pg.locator("#r-client").is_visible() or not pg.locator("#r-business").is_visible():
+        fail("referral: 'no agreement yet' should ask for business details only, not client details")
+    pg.fill("#r-name", "Pat Partner")
+    pg.fill("#r-business", "Partner Accounting")
+    pg.fill("#r-email", "partner@example.com")
+    pg.fill("#r-phone", "0412 000 111")
+    pg.click("text=Request a referral agreement")
+    pg.wait_for_url("**/thanks", timeout=15000)
+    if (len(sent_mail) != 2 or "Referral agreement request" not in sent_mail[0]["subject"] or sent_mail[1]["to"] != ["partner@example.com"]
+            or "Setting up your referral agreement" not in sent_mail[1]["subject"]):
+        fail("referral: agreement request emails are wrong")
+    # Even if client details are posted without an agreement, they're dropped.
+    sent_mail.clear()
+    r = ctx.request.post(BASE + "/api/enquiry", headers={"Accept": "application/json"}, form={
+        "type": "referral", "referral_kind": "setup", "partner_name": "Pat Partner", "partner_business": "Partner Accounting",
+        "email": "partner@example.com", "phone": "0412 000 111", "client_name": "Secret Client", "client_phone": "0413 222 333", "consent": "yes"})
+    if r.status != 200 or any("Secret Client" in m.get("html", "") + m.get("text", "") for m in sent_mail):
+        fail("referral: client details were accepted without a referral agreement")
+    sent_mail.clear()
+    r = ctx.request.post(BASE + "/api/enquiry", headers={"Accept": "application/json"}, form={
+        "type": "referral", "partner_name": "Pat Partner", "partner_business": "Partner Accounting", "email": "partner@example.com",
+        "phone": "0412 000 111", "client_name": "Casey Client", "client_phone": "0413 222 333", "consent": "yes"})
+    if r.status != 422 or sent_mail:
+        fail("referral: a referral without choosing which describes you was accepted")
+
+    # Business partner with an agreement: client details go to the team, only the partner gets a reply.
+    sent_mail.clear()
+    pg.goto(BASE + "/partners")
+    pg.locator("#referral-form label.chip", has_text="Business with a referral agreement").click()
     pg.fill("#r-name", "Pat Partner")
     pg.fill("#r-business", "Partner Accounting")
     pg.fill("#r-email", "partner@example.com")
@@ -720,11 +752,31 @@ def check_forms(browser):
     pg.fill("#r-client-phone", "0413 222 333")
     pg.fill("#r-client-email", "client@example.com")
     pg.check("#r-consent")
-    pg.check("#r-agreement")
     pg.click("text=Send referral")
     pg.wait_for_url("**/thanks", timeout=15000)
-    if len(sent_mail) != 2 or sent_mail[1]["to"] != ["partner@example.com"] or "NOT YET IN PLACE" not in sent_mail[0]["html"]:
-        fail("referral: wrong emails (team should be told no agreement exists; only the partner gets a reply)")
+    if (len(sent_mail) != 2 or sent_mail[1]["to"] != ["partner@example.com"] or "Casey Client" not in sent_mail[0]["html"]
+            or "check the referrer register" not in sent_mail[0]["html"]):
+        fail("referral: partner referral emails are wrong")
+
+    # Friend or family: no business fields, no agreement needed.
+    sent_mail.clear()
+    pg.goto(BASE + "/partners")
+    pg.locator("#referral-form label.chip", has_text="Friend or family member").click()
+    if pg.locator("#r-business").is_visible():
+        fail("referral: friend or family referral asks for a business")
+    pg.fill("#r-name", "Fran Friend")
+    pg.fill("#r-email", "friend@example.com")
+    pg.fill("#r-phone", "0412 000 222")
+    pg.fill("#r-client", "Casey Client")
+    pg.fill("#r-client-phone", "0413 222 333")
+    pg.check("#r-consent")
+    pg.click("text=Send referral")
+    try:
+        pg.wait_for_url("**/thanks", timeout=15000)
+    except Exception:
+        fail("referral: friend or family referral didn't send: " + pg.locator("#referral-form .form-status").inner_text())
+    if len(sent_mail) != 2 or "friend or family" not in sent_mail[0]["subject"] or "Casey Client" not in sent_mail[0]["html"]:
+        fail("referral: friend or family referral emails are wrong")
 
     # First home buyer guide: stays on the page with a download link, emails the link.
     sent_mail.clear()
