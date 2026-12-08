@@ -15,5 +15,12 @@
     "TO_EMAIL": "admin@gcwealth.com.au",
     "FROM_EMAIL": "GC Wealth website <enquiries@gcwealth.com.au>"
   },
+  // gcwealth.com.au and www (www redirects to gcwealth.com.au in src/worker.js). Connected in the dashboard
+  // on 8 Dec 2026 and kept here so each deploy keeps them attached. The workers.dev preview stays on too.
+  "routes": [
+    { "pattern": "gcwealth.com.au", "custom_domain": true },
+    { "pattern": "www.gcwealth.com.au", "custom_domain": true }
+  ],
+  "workers_dev": true,
   "observability": { "enabled": true }
 }
