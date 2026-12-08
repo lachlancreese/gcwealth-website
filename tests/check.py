@@ -106,7 +106,9 @@ def main():
     threading.Thread(target=mail.serve_forever, daemon=True).start()
     os.environ["WRANGLER_SEND_METRICS"] = "false"
     dev = subprocess.Popen(
-        ["npx", "wrangler", "dev", "--port", str(PORT), "--ip", "127.0.0.1",
+        # --infer-origin-from-routes=false: the site's custom domains (wrangler.jsonc) would otherwise make the
+        # local server present itself as https://gcwealth.com.au.
+        ["npx", "wrangler", "dev", "--port", str(PORT), "--ip", "127.0.0.1", "--infer-origin-from-routes=false",
          "--var", "RESEND_API_KEY:test", "--var", "ENQUIRY_IP_LIMIT:50", "--var", f"RESEND_URL:http://127.0.0.1:{MAIL_PORT}/emails",
          "--persist-to", tempfile.mkdtemp(prefix="gcw-check-")],  # fresh state, so the form limits start at zero
         cwd=ROOT, stdout=open(OUT / "wrangler.log", "w"), stderr=subprocess.STDOUT, start_new_session=True)

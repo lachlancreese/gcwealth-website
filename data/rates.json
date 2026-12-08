@@ -1,10 +1,15 @@
 {
   "_note": "Update after each RBA decision and each APRA macroprudential update. The site also checks the RBA's table live (/api/cash-rate) and shows a newer rate if there is one.",
   "cash_rate": "4.85",
-  "effective": "4 November 2026",
-  "decided": "3 November 2026",
-  "next_decision": "Tuesday 8 December 2026, 2.30pm (AEDT)",
+  "effective": "9 December 2026",
+  "decided": "8 December 2026",
+  "next_decision": "Tuesday 9 February 2027, 2.30pm (AEDT)",
   "history": [
+    [
+      "9 Dec 2026",
+      "0.00",
+      "4.85"
+    ],
     [
       "4 Nov 2026",
       "+0.25",
@@ -51,7 +56,7 @@
   "apra_dti_share": "20",
   "apra_checked": "17 November 2026",
   "apra_last_update": "28 May 2026",
-  "next_decision_date": "2026-12-08",
+  "next_decision_date": "2027-02-09",
   "_avg_rate_note": "Calculator rate fields start at the RBA's average variable rate on new loans (table F6: FLRHOFVA owner-occupier, FLRHIFVA investor). The site reads the latest month live (/api/lending-rates); these are the built-in fallback. Update monthly with the cash rate.",
   "avg_rate_owner": "6.5",
   "avg_rate_investor": "6.6",
