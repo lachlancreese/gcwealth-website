@@ -53,7 +53,7 @@ export async function overLimit(bucket, key, max, seconds) {
 // "Scamwatch"): some email security systems rewrite printed addresses into very long links that stretch the layout.
 const FOOTER = [
   {
-    text: `${brand.name} is a trading name of ${brand.legal_name} (ABN ${brand.abn}). ${brand.licence.line}`,
+    text: `${brand.legal_name} (ABN ${brand.abn}). ${brand.licence.line}`,
   },
   { text: "Your full financial situation will need to be reviewed prior to acceptance of any offer or product." },
   {

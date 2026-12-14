@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pre-push check for the GC Wealth site. Run from the site folder:  npm test   (or python3 tests/check.py)
+"""Pre-push check for the Gold Coast Wealth site. Run from the site folder:  npm test   (or python3 tests/check.py)
 
 It starts the site locally (wrangler dev) with a stand-in email server, then for every page in sitemap.xml plus
 the hidden pages, on desktop and mobile, it checks:
