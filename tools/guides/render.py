@@ -52,7 +52,7 @@ try:
         pg.pdf(path=str(OUT), format="A4", print_background=True, prefer_css_page_size=True,
                display_header_footer=True, header_template="<span></span>",
                footer_template='<div style="width:100%;font:8px sans-serif;color:#5B6B72;padding:0 18mm;display:flex;justify-content:space-between">'
-                               '<span>GC Wealth · First home buyer guide · November 2026</span><span class="pageNumber"></span></div>',
+                               '<span>Gold Coast Wealth · First home buyer guide · November 2026</span><span class="pageNumber"></span></div>',
                margin={"top": "18mm", "bottom": "20mm", "left": "18mm", "right": "18mm"})
         browser.close()
 finally:

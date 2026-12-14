@@ -13,14 +13,14 @@
   },
   "vars": {
     "TO_EMAIL": "admin@gcwealth.com.au",
-    "FROM_EMAIL": "GC Wealth website <enquiries@gcwealth.com.au>"
+    "FROM_EMAIL": "Gold Coast Wealth website <enquiries@gcwealth.com.au>"
   },
   // Pull request previews (wrangler preview) must declare their own vars. Preview form tests go to the same inbox,
   // marked as coming from the preview.
   "previews": {
     "vars": {
       "TO_EMAIL": "admin@gcwealth.com.au",
-      "FROM_EMAIL": "GC Wealth website preview <enquiries@gcwealth.com.au>"
+      "FROM_EMAIL": "Gold Coast Wealth website preview <enquiries@gcwealth.com.au>"
     }
   },
   // gcwealth.com.au and www (www redirects to gcwealth.com.au in src/worker.js). Connected in the dashboard
