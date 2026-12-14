@@ -61,6 +61,11 @@ const MOVED = {
   "/commercial-property": "/business-finance/commercial-property",
   "/business-loans": "/business-finance/business-loans",
   "/asset-finance": "/business-finance/asset-finance",
+  // Old Yoast sitemap and misspelt addresses Google still requests (Search Console, 14 Dec 2026).
+  "/sitemap_index.xml": "/sitemap.xml",
+  "/calculators/loan-comparision": "/calculators/refinance",
+  "/calculators/borrwing-power": "/calculators/borrowing-power",
+  "/calculators/calculators/borrowing-power": "/calculators/borrowing-power",
 };
 // Old archive pages (/tag/..., /category/..., /author/...) all go to the homepage for now.
 const MOVED_PREFIX = [["/tag/", "/"], ["/category/", "/"], ["/author/", "/"]];
