@@ -1,6 +1,6 @@
 # gcwealth.com.au
 
-Website for GC Wealth (Gold Coast Wealth Pty Ltd), hosted on Cloudflare Workers: static pages plus a small Worker for the forms.
+Website for Gold Coast Wealth (Gold Coast Wealth Pty Ltd), hosted on Cloudflare Workers: static pages plus a small Worker for the forms.
 Cloudflare runs no build step: the finished pages in `public/` are committed.
 
 ## Files

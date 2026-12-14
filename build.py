@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Build the GC Wealth site: wraps each pages/**/*.html in the shared layout and writes public/.
+"""Build the Gold Coast Wealth site: wraps each pages/**/*.html in the shared layout and writes public/.
 
 Business details (name, phone, licence line, colours, logo) live in brand.json. Menus live in NAV below.
 Run:  python3 build.py   (Python 3, no packages needed)
 
 Each page file starts with a settings block:
     <!--
-    title: Page title | GC Wealth       (under ~60 characters)
+    title: Page title | Gold Coast Wealth       (under ~60 characters)
     description: One sentence for Google. (under ~155 characters)
     path: /home-loans/refinancing
     crumb: Refinancing                  (short name for breadcrumbs and menus)
@@ -46,7 +46,7 @@ REVIEWS = json.loads((ROOT / "data" / "reviews.json").read_text())
 DUTY = json.loads((ROOT / "data" / "stamp-duty.json").read_text())  # stamp duty for every state: tables, state pages and calculator
 SITE = B["site"]
 ORG_ID = SITE + "/#organization"
-# Where GC Wealth works: based on the Gold Coast, lending Australia-wide. Used by every business and service block.
+# Where Gold Coast Wealth works: based on the Gold Coast, lending Australia-wide. Used by every business and service block.
 AREA_SERVED = [
     {"@type": "City", "name": "Gold Coast", "containedInPlace": {"@type": "State", "name": "Queensland"}},
     {"@type": "State", "name": "Queensland"},
@@ -189,7 +189,7 @@ LENDERS = json.loads((ROOT / "data" / "lenders.json").read_text())["lenders"]
 
 def lender_logos():
     """Logos of lenders our brokers are accredited with (data/lenders.json), sized by area so they look evenly
-    weighted, and each kept well under the size of GC Wealth's own logo, as Connective's logo terms require."""
+    weighted, and each kept well under the size of Gold Coast Wealth's own logo, as Connective's logo terms require."""
     items = []
     for l in LENDERS:
         ratio = l["w"] / l["h"]
@@ -448,7 +448,7 @@ def team_matcher():
       <div class="match-results" aria-live="polite">
 {chr(10).join(groups)}
       </div>
-      <p class="match-note" hidden>Every GC Wealth broker can help with most loans. Not sure? <a href="/get-started">Get started</a> and we'll match you with the right person.</p>
+      <p class="match-note" hidden>Every Gold Coast Wealth broker can help with most loans. Not sure? <a href="/get-started">Get started</a> and we'll match you with the right person.</p>
     </section>"""
 
 
@@ -481,9 +481,9 @@ def direct_payload():
 def contact_message(first, topic="my finances", name=""):
     """The prefilled text and email a visitor sends a broker. site.js builds the same wording as they choose."""
     hi = f"Hi {first}, " + (f"it's {name}. " if name else "")
-    sms = f"{hi}I found you on the GC Wealth website and I'd like to talk about {topic}. When's a good time for a quick chat?"
-    subject = "Enquiry from the GC Wealth website"
-    body = (f"Hi {first},\n\nI found you on the GC Wealth website and I'd like to talk about {topic}.\n\n"
+    sms = f"{hi}I found you on the Gold Coast Wealth website and I'd like to talk about {topic}. When's a good time for a quick chat?"
+    subject = "Enquiry from the Gold Coast Wealth website"
+    body = (f"Hi {first},\n\nI found you on the Gold Coast Wealth website and I'd like to talk about {topic}.\n\n"
             f"A bit about what I'm after:\n\n\nThe best way and time to reach me:\n\n\nThanks,\n{name}")
     return sms, subject, body
 
@@ -504,7 +504,7 @@ def contact_panel(slug):
         f'          <label class="chip"><input type="radio" name="cb-topic" value="{esc(_phrase(n["label"]))}" data-label="{esc(n["label"])}"><span>{esc(n["label"])}</span></label>'
         for n in topics) + '\n          <label class="chip"><input type="radio" name="cb-topic" value="my finances" data-label=""><span>Something else</span></label>'
     text_btn = (f'<a class="btn" data-sms href="sms:{tel}?&amp;body={esc(q(sms))}">Text {esc(first)}</a>' if has_phone else "")
-    call_label = f"Call {esc(first)}" if has_phone else "Call GC Wealth"
+    call_label = f"Call {esc(first)}" if has_phone else "Call Gold Coast Wealth"
     email_label = f"Email {esc(first)}" if has_email else "Email our office"
     own = has_phone
     return f"""<section class="contact-broker" data-contact data-first="{esc(first)}" aria-labelledby="cb-title">
@@ -550,7 +550,7 @@ def brokers_for(key):
     return f"""<section class="section-tight brokers-for" aria-labelledby="bf-title">
   <div class="wrap">
     <h2 id="bf-title">Talk to a broker who focuses on this</h2>
-    <p>Every GC Wealth broker can help with most loans. These are the people who focus on {esc(_phrase(need['label']))}.</p>
+    <p>Every Gold Coast Wealth broker can help with most loans. These are the people who focus on {esc(_phrase(need['label']))}.</p>
     <ul class="match-list">
 {chr(10).join(cards)}
     </ul>
@@ -792,9 +792,9 @@ def header(active, path):
       <ul class="nav-links" id="nav-links">
         {nav_items}
         <li class="nav-menu-extra"><a class="btn" href="/get-started">Get started</a></li>
-        <li class="nav-menu-extra"><a href="tel:{B['phone_tel']}" aria-label="Call GC Wealth on {B['phone']}">{ICON['phone']} Call GC Wealth</a></li>
+        <li class="nav-menu-extra"><a href="tel:{B['phone_tel']}" aria-label="Call Gold Coast Wealth on {B['phone']}">{ICON['phone']} Call Gold Coast Wealth</a></li>
       </ul>
-      <a class="nav-phone" href="tel:{B['phone_tel']}" title="{B['phone']}" aria-label="Call GC Wealth on {B['phone']}">{ICON['phone']}<span>Call GC Wealth</span></a>
+      <a class="nav-phone" href="tel:{B['phone_tel']}" title="{B['phone']}" aria-label="Call Gold Coast Wealth on {B['phone']}">{ICON['phone']}<span>Call Gold Coast Wealth</span></a>
       <a class="btn nav-cta" href="/get-started">Get started</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">
         <span class="menu-icon" aria-hidden="true"></span><span class="menu-label">Menu</span>
@@ -870,7 +870,7 @@ def footer(show_bar):
       </nav>
     </div>
     <div class="footer-legal">
-      <p><strong>{html.escape(B['name'])}</strong> is a trading name of {html.escape(B['legal_name'])} (ABN {B['abn']}). {B['licence']['line']}</p>
+      <p><strong>{html.escape(B['legal_name'])}</strong> (ABN {B['abn']}). {B['licence']['line']}</p>
       <p>{DISCLAIMER_TEXT}</p>
       <p class="footer-links"><a href="/privacy">Privacy policy</a> <a href="/compliments-and-concerns">Compliments and concerns</a> <a href="/accessibility">Accessibility</a> {social}</p>
       <p>© <span class="year">2026</span> {html.escape(B['legal_name'])}. Offices in {a['locality']} {a['region']} and {B['second_office']}.</p>

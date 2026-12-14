@@ -1,7 +1,7 @@
 {
   "_note": "Every business detail the site and its emails use. Change the brand here, swap the logo files named below, run python3 build.py, and push.",
 
-  "name": "GC Wealth",
+  "name": "Gold Coast Wealth",
   "legal_name": "Gold Coast Wealth Pty Ltd",
   "abn": "55 677 524 551",
   "tagline": "Strategically financed wealth",
