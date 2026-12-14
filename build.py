@@ -46,6 +46,20 @@ REVIEWS = json.loads((ROOT / "data" / "reviews.json").read_text())
 DUTY = json.loads((ROOT / "data" / "stamp-duty.json").read_text())  # stamp duty for every state: tables, state pages and calculator
 SITE = B["site"]
 ORG_ID = SITE + "/#organization"
+# Where GC Wealth works: based on the Gold Coast, lending Australia-wide. Used by every business and service block.
+AREA_SERVED = [
+    {"@type": "City", "name": "Gold Coast", "containedInPlace": {"@type": "State", "name": "Queensland"}},
+    {"@type": "State", "name": "Queensland"},
+    {"@type": "Country", "name": "Australia"},
+]
+
+
+def person_id(slug):
+    return f"{SITE}/team/{slug}#person"
+
+
+def service_id(path):
+    return SITE + path + "#service"
 
 # Main menu: (key, label, href, children). Children appear in the dropdown and the footer.
 NAV = [
@@ -601,7 +615,21 @@ def structured_data(meta, body, pages):
                                 for f in TEAM.values() if f.get("founder")],
                     "address": address_ld(),
                     "openingHours": B["hours_schema"],
-                    "areaServed": {"@type": "Country", "name": "Australia"},
+                    "areaServed": AREA_SERVED,
+                    "hasMap": B["address"]["maps"],
+                    "knowsAbout": ["Home loans", "Refinancing", "First home buyer loans", "Investment loans",
+                                   "Construction loans", "SMSF loans", "Commercial property finance",
+                                   "Business loans", "Asset and equipment finance"],
+                    "employee": [{"@type": "Person", "@id": person_id(p["slug"]), "name": p["name"], "jobTitle": p["role"]}
+                                 for p in TEAM.values() if p.get("client_facing", True)],
+                    "hasOfferCatalog": {
+                        "@type": "OfferCatalog",
+                        "name": "Finance broking services",
+                        "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "@id": service_id(m["path"]),
+                                                                               "name": m.get("crumb") or m["title"].split("|")[0].strip(),
+                                                                               "url": SITE + m["path"]}}
+                                            for m in sorted(pages.values(), key=lambda m: m["path"]) if m.get("schema") == "service"],
+                    },
                     "sameAs": list(B["social"].values()),
                 },
                 {
@@ -626,11 +654,12 @@ def structured_data(meta, body, pages):
         blocks.append({
             "@context": "https://schema.org",
             "@type": "Service",
+            "@id": service_id(path),
             "name": meta.get("crumb") or meta["title"].split("|")[0].strip(),
             "description": meta["description"],
             "url": SITE + path,
             "provider": {"@type": "FinancialService", "@id": ORG_ID, "name": B["name"]},
-            "areaServed": {"@type": "Country", "name": "Australia"},
+            "areaServed": AREA_SERVED,
         })
     if meta.get("schema") == "calculator":
         blocks.append({
@@ -649,8 +678,14 @@ def structured_data(meta, body, pages):
         blocks.append({
             "@context": "https://schema.org",
             "@type": "Person",
+            "@id": person_id(p["slug"]),
             "name": p["name"],
             "jobTitle": p["role"],
+            **({"knowsAbout": p["focus"]} if p.get("focus") else {}),
+            **({"memberOf": [{"@type": "Organization", "name": n, "url": u} for n, u in
+                             (("MFAA", "https://www.mfaa.com.au/"), ("FBAA", "https://www.fbaa.com.au/"))
+                             if any(c.startswith(n) for c in p.get("credentials", []))]}
+               if any(c.startswith(("MFAA", "FBAA")) for c in p.get("credentials", [])) else {}),
             "image": SITE + f"/assets/img/{p['photo']}-4x5-800.webp",
             "url": SITE + path,
             "worksFor": {"@type": "FinancialService", "@id": ORG_ID, "name": B["name"]},
@@ -917,6 +952,37 @@ def build():
     sitemap.append("</urlset>")
     (OUT / "sitemap.xml").write_text("\n".join(sitemap) + "\n")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITE}/sitemap.xml\n")
+    (OUT / "llms.txt").write_text(llms_txt(pages, set(u for u, _ in urls)))
+
+
+def llms_txt(pages, indexed):
+    """A plain-text guide to the site for AI assistants (llmstxt.org format), built only from facts already on the site."""
+    home = pages["/"]
+    a = B["address"]
+    def section(title, prefix=None, paths=None):
+        rows = [m for p, m in sorted(pages.items()) if p in indexed and p != "/" and
+                ((paths and p in paths) or (prefix and (p == prefix or p.startswith(prefix + "/"))))]
+        if not rows:
+            return ""
+        return f"\n## {title}\n\n" + "".join(f"- [{m['title'].split('|')[0].strip()}]({SITE}{m['path']}): {m['description']}\n" for m in rows)
+    people = "".join(f"- [{p['name']}]({SITE}/team/{p['slug']}), {p['role']}"
+                     + (f": {', '.join(p['focus'])}" if p.get("focus") else "") + "\n"
+                     for p in TEAM.values() if p.get("client_facing", True))
+    return (f"# {B['name']}\n\n> {home['description']}\n\n"
+            f"{B['name']} ({B['legal_name']}, ABN {B['abn']}) is a finance broking business based at "
+            f"{a['street']}, {a['locality']} {a['region']} {a['postcode']} ({a['note']}), on the Gold Coast, Queensland. "
+            f"Its brokers arrange home loans, refinancing, investment, construction and SMSF loans, commercial property, "
+            f"business and asset finance for clients across Australia, comparing {B['lenders']} lenders. "
+            f"{B['licence']['line']}\n\n"
+            f"- Phone: {B['phone']}\n- Email: {B['email']}\n- Hours: {B['hours_text']}\n"
+            f"- Google rating: {B['reviews']['rating']} from {B['reviews']['count']} reviews (checked {B['reviews']['checked']})\n"
+            f"- Book a conversation: {SITE}/get-started\n"
+            + section("Home loans", "/home-loans") + section("Business finance", "/business-finance")
+            + section("Other lending", paths={"/smsf-loans", "/loan-health-check", "/first-home-buyer-guide"})
+            + section("Calculators", "/calculators")
+            + f"\n## Brokers\n\n{people}"
+            + section("About the business", paths={"/about", "/team", "/partners", "/contact", "/rba-cash-rate"})
+            + section("Policies", paths={"/privacy", "/compliments-and-concerns", "/accessibility"}))
 
 
 if __name__ == "__main__":

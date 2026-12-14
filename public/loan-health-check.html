@@ -49,6 +49,7 @@
 {
  "@context": "https://schema.org",
  "@type": "Service",
+ "@id": "https://gcwealth.com.au/loan-health-check#service",
  "name": "Loan health check",
  "description": "Is your home loan still the right fit? A complimentary health check compares it with options from our 70+ lender panel, with switching costs counted.",
  "url": "https://gcwealth.com.au/loan-health-check",
@@ -57,10 +58,24 @@
   "@id": "https://gcwealth.com.au/#organization",
   "name": "GC Wealth"
  },
- "areaServed": {
-  "@type": "Country",
-  "name": "Australia"
- }
+ "areaServed": [
+  {
+   "@type": "City",
+   "name": "Gold Coast",
+   "containedInPlace": {
+    "@type": "State",
+    "name": "Queensland"
+   }
+  },
+  {
+   "@type": "State",
+   "name": "Queensland"
+  },
+  {
+   "@type": "Country",
+   "name": "Australia"
+  }
+ ]
 }
 </script>
 <script type="application/ld+json">
@@ -195,7 +210,7 @@
 <section class="article" style="padding-top:16px">
   <div class="wrap">
     <div class="prose">
-      <p class="byline"><span>Last updated 17 November 2026</span></p>
+      <p class="byline"><span>Last updated 8 December 2026</span></p>
       <h2>What we check</h2>
       <ul class="checks">
         <li><strong>Rate and fees</strong> compared with current options across our panel, including your existing lender</li>

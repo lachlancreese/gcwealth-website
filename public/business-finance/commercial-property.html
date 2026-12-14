@@ -55,6 +55,7 @@
 {
  "@context": "https://schema.org",
  "@type": "Service",
+ "@id": "https://gcwealth.com.au/business-finance/commercial-property#service",
  "name": "Commercial property loans",
  "description": "Finance to buy or refinance offices, shops, warehouses and business premises. What commercial lenders look at, deposits, and what you'll need.",
  "url": "https://gcwealth.com.au/business-finance/commercial-property",
@@ -63,10 +64,24 @@
   "@id": "https://gcwealth.com.au/#organization",
   "name": "GC Wealth"
  },
- "areaServed": {
-  "@type": "Country",
-  "name": "Australia"
- }
+ "areaServed": [
+  {
+   "@type": "City",
+   "name": "Gold Coast",
+   "containedInPlace": {
+    "@type": "State",
+    "name": "Queensland"
+   }
+  },
+  {
+   "@type": "State",
+   "name": "Queensland"
+  },
+  {
+   "@type": "Country",
+   "name": "Australia"
+  }
+ ]
 }
 </script>
 <script type="application/ld+json">
@@ -201,7 +216,7 @@
 <section class="article">
   <div class="wrap">
     <div class="prose">
-      <p class="byline"><span>Last updated 17 November 2026</span></p>
+      <p class="byline"><span>Last updated 8 December 2026</span></p>
       <h2>What commercial lenders look at</h2>
       <ul>
         <li><strong>The property:</strong> its type, location, condition and how easily it could be re-let or sold.</li>

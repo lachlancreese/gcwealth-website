@@ -55,6 +55,7 @@
 {
  "@context": "https://schema.org",
  "@type": "Service",
+ "@id": "https://gcwealth.com.au/home-loans/refinancing#service",
  "name": "Refinancing",
  "description": "Is your home loan still the right fit? We compare 70+ lenders, count the costs of switching, and tell you honestly whether refinancing is worth it.",
  "url": "https://gcwealth.com.au/home-loans/refinancing",
@@ -63,10 +64,24 @@
   "@id": "https://gcwealth.com.au/#organization",
   "name": "GC Wealth"
  },
- "areaServed": {
-  "@type": "Country",
-  "name": "Australia"
- }
+ "areaServed": [
+  {
+   "@type": "City",
+   "name": "Gold Coast",
+   "containedInPlace": {
+    "@type": "State",
+    "name": "Queensland"
+   }
+  },
+  {
+   "@type": "State",
+   "name": "Queensland"
+  },
+  {
+   "@type": "Country",
+   "name": "Australia"
+  }
+ ]
 }
 </script>
 <script type="application/ld+json">
@@ -201,7 +216,7 @@
 <section class="article">
   <div class="wrap">
     <div class="prose">
-      <p class="byline"><span>Last updated 17 November 2026</span></p>
+      <p class="byline"><span>Last updated 8 December 2026</span></p>
       <h2>Why people refinance</h2>
       <ul>
         <li><strong>A lower rate.</strong> Lenders often offer new customers sharper rates than they give existing ones.</li>

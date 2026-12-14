@@ -55,6 +55,7 @@
 {
  "@context": "https://schema.org",
  "@type": "Service",
+ "@id": "https://gcwealth.com.au/home-loans/construction-loans#service",
  "name": "Construction loans",
  "description": "Building a home in Queensland? How construction loans and progress payments work, what lenders need from your builder, and how GC Wealth helps.",
  "url": "https://gcwealth.com.au/home-loans/construction-loans",
@@ -63,10 +64,24 @@
   "@id": "https://gcwealth.com.au/#organization",
   "name": "GC Wealth"
  },
- "areaServed": {
-  "@type": "Country",
-  "name": "Australia"
- }
+ "areaServed": [
+  {
+   "@type": "City",
+   "name": "Gold Coast",
+   "containedInPlace": {
+    "@type": "State",
+    "name": "Queensland"
+   }
+  },
+  {
+   "@type": "State",
+   "name": "Queensland"
+  },
+  {
+   "@type": "Country",
+   "name": "Australia"
+  }
+ ]
 }
 </script>
 <script type="application/ld+json">
@@ -201,7 +216,7 @@
 <section class="article">
   <div class="wrap">
     <div class="prose">
-      <p class="byline"><span>Last updated 17 November 2026</span></p>
+      <p class="byline"><span>Last updated 8 December 2026</span></p>
       <h2>How progress payments work</h2>
       <p>Your builder invoices at set stages. The lender checks progress, sometimes with a valuer's inspection, then pays the builder. Typical stages are:</p>
       <ol>
