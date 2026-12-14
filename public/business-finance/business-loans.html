@@ -55,6 +55,7 @@
 {
  "@context": "https://schema.org",
  "@type": "Service",
+ "@id": "https://gcwealth.com.au/business-finance/business-loans#service",
  "name": "Business loans",
  "description": "Business loans for working capital, cash flow and growth: secured and unsecured loans, lines of credit, invoice finance and debt consolidation.",
  "url": "https://gcwealth.com.au/business-finance/business-loans",
@@ -63,10 +64,24 @@
   "@id": "https://gcwealth.com.au/#organization",
   "name": "Gold Coast Wealth"
  },
- "areaServed": {
-  "@type": "Country",
-  "name": "Australia"
- }
+ "areaServed": [
+  {
+   "@type": "City",
+   "name": "Gold Coast",
+   "containedInPlace": {
+    "@type": "State",
+    "name": "Queensland"
+   }
+  },
+  {
+   "@type": "State",
+   "name": "Queensland"
+  },
+  {
+   "@type": "Country",
+   "name": "Australia"
+  }
+ ]
 }
 </script>
 <script type="application/ld+json">
