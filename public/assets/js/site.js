@@ -118,7 +118,7 @@ document.querySelectorAll("form").forEach((form) => {
   update();
 });
 
-// The bot check: Cloudflare Turnstile, loaded only once someone starts using a form. Most people never see it; if
+// Bot check: Cloudflare Turnstile, loaded only once someone starts using a form. Most people never see it; if
 // Cloudflare isn't sure about a visitor, a tick box appears at the end of the form.
 // botCheck.token(form) gives a one-use token, or "" if the check couldn't run (the server then explains what to do).
 const botCheck = (() => {
