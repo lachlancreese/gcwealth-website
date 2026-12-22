@@ -144,9 +144,10 @@ const botCheck = (() => {
     load().then((ok) => {
       if (!ok) { checks.delete(form); settle(""); return; }
       const box = document.createElement("div");
+      box.className = "full";   // across both columns of the form
       form.appendChild(box);
       check.id = window.turnstile.render(box, {
-        sitekey, appearance: "interaction-only", size: "flexible", "response-field": false,
+        sitekey, theme: "light", appearance: "interaction-only", size: "flexible", "response-field": false,
         callback: settle,
         "error-callback": () => { settle(""); return true; },
         "expired-callback": () => { check.token = ""; window.turnstile.reset(check.id); },

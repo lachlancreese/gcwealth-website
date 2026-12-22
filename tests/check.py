@@ -81,7 +81,7 @@ class Mail(http.server.BaseHTTPRequestHandler):
 used_tokens = set()
 # Stand-in for Turnstile's script in the page: hands out a new token shortly after render and after each reset.
 TURNSTILE_STUB = """window.turnstile = (() => { const cbs = []; const give = (i) => setTimeout(() => cbs[i].callback("ok-" + Math.random()), 50);
-  return { render: (el, o) => { cbs.push(o); give(cbs.length - 1); return cbs.length - 1; }, reset: give }; })();"""
+  return { render: (el, o) => { el.innerHTML = "<div style='width:300px;height:65px'></div>"; cbs.push(o); give(cbs.length - 1); return cbs.length - 1; }, reset: give }; })();"""
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -777,6 +777,17 @@ def check_forms(browser):
     pg.wait_for_url("**/thanks", timeout=15000)
     if len(sent_mail) != 2:
         fail(f"contact: expected 2 emails, got {len(sent_mail)}")
+
+    # The tick box (300px wide) mustn't push the form's columns out of line.
+    wide = ctx.browser.new_page(viewport={"width": 950, "height": 900})
+    wide.route("https://challenges.cloudflare.com/**", lambda r: r.fulfill(content_type="text/javascript", body=TURNSTILE_STUB))
+    wide.goto(BASE + "/contact")
+    wide.focus("#c-name")
+    wide.wait_for_timeout(500)
+    phone, email = (wide.locator(s).bounding_box()["width"] for s in ("#c-phone", "#c-email"))
+    if wide.locator("#contact-form > div.full > div[style]").count() != 1 or abs(phone - email) > 1:
+        fail(f"bot check: the tick box squashes the contact form (phone {phone}px, email {email}px)")
+    wide.close()
 
     # Newsletter in the footer stays on the page.
     sent_mail.clear()
