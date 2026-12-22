@@ -79,6 +79,12 @@ export async function handleEnquiry(request, env) {
     broker: field("broker", 80),
   };
 
+  // Newsletter sign-ups only count when sent by the page's own script (it asks for JSON). Bots post the form directly:
+  // from 19 Dec 2026 they signed up strangers' addresses until the daily email limit ran out. The other forms still work without JavaScript.
+  if (type === "newsletter" && !wantsJson) {
+    return reply(false, 422, `To join the list, please turn on JavaScript or email ${teamAddresses(env)[0] || "us"}.`);
+  }
+
   if (!validEmail(d.email)) return reply(false, 422, "Enter a valid email address.");
   if (type === "referral") {
     // Business referrers need a referral agreement before they pass on a client's details (NCCP Regulations reg 25(5)).

@@ -892,6 +892,13 @@ def check_forms(browser):
     with urllib.request.urlopen(req) as r:
         if json.loads(r.read()).get("ok") is not True or sent_mail:
             fail("honeypot: bot submission wasn't quietly dropped")
+
+    # Newsletter bots post the form directly, without the page's script: refuse it and send nothing.
+    sent_mail.clear()
+    r = ctx.request.post(BASE + "/api/enquiry", headers={"Accept": "text/html"}, max_redirects=0,
+                         form={"type": "newsletter", "email": "stranger@example.com", "website": ""})
+    if r.status != 422 or sent_mail:
+        fail("newsletter: a sign-up posted without the page's script was accepted")
     ctx.close()
 
 
