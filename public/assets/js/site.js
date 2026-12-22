@@ -1,6 +1,6 @@
 // GC Wealth: menu, footer year, and the enquiry forms (contact, get started, newsletter).
-// Every form works without JavaScript (it posts to /api/enquiry and lands on /thanks); this adds steps,
-// friendlier error messages and sending without leaving the page.
+// This adds steps, friendlier error messages, sending without leaving the page, and the bot check (Turnstile)
+// that /api/enquiry requires.
 document.documentElement.classList.add("js");
 
 (() => {
@@ -118,6 +118,68 @@ document.querySelectorAll("form").forEach((form) => {
   update();
 });
 
+// The bot check: Cloudflare Turnstile, loaded only once someone starts using a form. Most people never see it; if
+// Cloudflare isn't sure about a visitor, a tick box appears at the end of the form.
+// botCheck.token(form) gives a one-use token, or "" if the check couldn't run (the server then explains what to do).
+const botCheck = (() => {
+  const sitekey = document.currentScript.dataset.turnstile;
+  const checks = new Map();
+  let script;
+  const load = () => (script ||= new Promise((resolve) => {
+    const s = document.createElement("script");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    s.onload = () => resolve(!!window.turnstile);
+    s.onerror = () => { s.remove(); script = null; resolve(false); };
+    document.head.appendChild(s);
+  }));
+  const start = (form) => {
+    if (checks.has(form)) return checks.get(form);
+    const check = { token: "", failed: false, asking: false, waiting: null };
+    checks.set(form, check);
+    const settle = (token) => {
+      check.token = token;
+      check.failed = !token;
+      if (check.waiting) { check.waiting(token); check.waiting = null; }
+    };
+    load().then((ok) => {
+      if (!ok) { checks.delete(form); settle(""); return; }
+      const box = document.createElement("div");
+      form.appendChild(box);
+      check.id = window.turnstile.render(box, {
+        sitekey, appearance: "interaction-only", size: "flexible", "response-field": false,
+        callback: settle,
+        "error-callback": () => { settle(""); return true; },
+        "expired-callback": () => { check.token = ""; window.turnstile.reset(check.id); },
+        "before-interactive-callback": () => { check.asking = true; },
+        "after-interactive-callback": () => { check.asking = false; },
+      });
+    });
+    return check;
+  };
+  document.querySelectorAll("form[data-ajax]").forEach((form) => form.addEventListener("focusin", () => start(form), { once: true }));
+  return {
+    token(form, onAsk) {
+      const check = start(form);
+      if (check.token) return Promise.resolve(check.token);
+      if (check.failed && check.id !== undefined) { check.failed = false; window.turnstile.reset(check.id); }
+      return new Promise((resolve) => {
+        const timer = setInterval(() => {
+          if (check.asking) { if (onAsk) onAsk(); return; }   // give them as long as they need to tick the box
+          if (Date.now() > end) finish("");
+        }, 500);
+        const end = Date.now() + 12000;
+        const finish = (token) => { clearInterval(timer); check.waiting = null; resolve(token); };
+        check.waiting = finish;
+      });
+    },
+    // Each token works once, so get a fresh one after every send.
+    used(form) {
+      const check = checks.get(form);
+      if (check && check.id !== undefined) { check.token = ""; check.failed = false; window.turnstile.reset(check.id); }
+    },
+  };
+})();
+
 document.querySelectorAll("form[data-ajax]").forEach((form) => {
   const status = form.querySelector(".form-status");
   const steps = [...form.querySelectorAll(".step")];
@@ -159,7 +221,13 @@ document.querySelectorAll("form[data-ajax]").forEach((form) => {
     button.textContent = "Sending…";
     if (status) { status.textContent = ""; status.className = "form-status"; }
     try {
-      const res = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+      const body = new FormData(form);
+      body.set("cf-turnstile-response", await botCheck.token(form, () => {
+        if (status) status.textContent = "Please tick the box below to show you're not a robot.";
+      }));
+      if (status) status.textContent = "";
+      const res = await fetch(form.action, { method: "POST", body, headers: { Accept: "application/json" } });
+      botCheck.used(form);
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) throw new Error(data.error || "Your message didn't send.");
       if (form.dataset.done) { window.location.href = form.dataset.done; return; }
@@ -285,7 +353,12 @@ document.querySelectorAll("form[data-ajax]").forEach((form) => {
       const data = new FormData(form);
       data.set("direct", a.dataset.method);
       data.set("broker", p.name);
-      fetch(form.action, { method: "POST", body: data, headers: { Accept: "application/json" }, keepalive: true }).catch(() => {});
+      botCheck.token(form).then((token) => {
+        data.set("cf-turnstile-response", token);
+        const sending = fetch(form.action, { method: "POST", body: data, headers: { Accept: "application/json" }, keepalive: true });
+        botCheck.used(form);
+        return sending;
+      }).catch(() => {});
     }
     said.className = "form-status ok";
     said.textContent = `Thanks. We've let our office know you're contacting ${p.first}. If you can't get through, try another option or call ${form.dataset.phone}.`;

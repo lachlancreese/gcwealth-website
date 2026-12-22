@@ -11,6 +11,7 @@
   "phone": "0494 438 042",
   "phone_tel": "+61494438042",
   "email": "admin@gcwealth.com.au",
+  "turnstile_sitekey": "0x4AAAAAAG8-YLIkQznIpTUD",
   "hours_text": "Monday to Friday, 8am to 5pm (Queensland time)",
   "hours_schema": ["Mo-Fr 08:00-17:00"],
 

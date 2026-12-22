@@ -90,6 +90,9 @@ accessibility scan (axe-core). It then checks every internal link, the old-addre
 3. **Email (Resend):** add the domain `gcwealth.com.au` in Resend and add the DNS records it gives you (at Squarespace Domains until the
    DNS move). Create an API key and add it in Cloudflare → `gcwealth-website` → Settings → Variables and secrets as `RESEND_API_KEY`
    (type Secret). Redeploy and send a test enquiry.
+   **Bot check (Turnstile):** the site key is `turnstile_sitekey` in `brand.json`. Copy the widget's secret key (Cloudflare → Turnstile)
+   into the same Variables and secrets page as `TURNSTILE_SECRET` (type Secret). The check is off until it's there. The widget only works
+   on gcwealth.com.au, so with the secret in place, forms on workers.dev previews are refused.
 4. **Analytics:** Cloudflare → Web Analytics → add site, copy the token into `analytics_token` in `brand.json`, rebuild and push.
 
 ## Domain cutover (last)

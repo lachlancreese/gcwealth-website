@@ -5,9 +5,10 @@
 //   RESEND_API_KEY  your Resend API key (add as a Secret)
 //   TO_EMAIL        where enquiries go, comma-separated (set in wrangler.jsonc)
 //   FROM_EMAIL      a sender on your verified Resend domain (set in wrangler.jsonc)
+//   TURNSTILE_SECRET  the secret key of the Turnstile widget (add as a Secret). Until it's added, the bot check is off.
 
 import TEAM from "../data/team.json";
-import { BRAND, customerEmail, customerSender, detailsTable, overLimit, sendEmail, teamAddresses, validEmail } from "./mail.js";
+import { BRAND, botCheckPassed, customerEmail, customerSender, detailsTable, overLimit, sendEmail, teamAddresses, validEmail } from "./mail.js";
 
 // Australian mobile, landline, 13/1300/1800, or an overseas number written with + and country code.
 // Keep in step with validPhone() in public/assets/js/site.js.
@@ -80,7 +81,7 @@ export async function handleEnquiry(request, env) {
   };
 
   // Newsletter sign-ups only count when sent by the page's own script (it asks for JSON). Bots post the form directly:
-  // from 19 Dec 2026 they signed up strangers' addresses until the daily email limit ran out. The other forms still work without JavaScript.
+  // from 19 Dec 2026 they signed up strangers' addresses until the daily email limit ran out.
   if (type === "newsletter" && !wantsJson) {
     return reply(false, 422, `To join the list, please turn on JavaScript or email ${teamAddresses(env)[0] || "us"}.`);
   }
@@ -122,6 +123,9 @@ export async function handleEnquiry(request, env) {
 
   if (!env.RESEND_API_KEY || !env.TO_EMAIL || !env.FROM_EMAIL) return reply(false, 500, "Email isn't set up yet.");
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  if (!(await botCheckPassed(env, field("cf-turnstile-response", 2048), ip))) {
+    return reply(false, 403, "We couldn't check that you're not a robot.");
+  }
   // ENQUIRY_IP_LIMIT is only set when testing locally (tests/check.py sends more than a visitor would).
   if (await overLimit("enquiry-ip", ip, Number(env.ENQUIRY_IP_LIMIT) || 8, 3600)) return reply(false, 429, "Too many messages from here just now.");
   if (await overLimit("enquiry-email", d.email.toLowerCase(), 4, 3600)) return reply(false, 429, "Too many messages from this email address just now.");

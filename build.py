@@ -843,7 +843,7 @@ def footer(show_bar):
   </div>
 </footer>{bar}
 
-<script src="{asset('/assets/js/site.js')}" defer></script>
+<script src="{asset('/assets/js/site.js')}" data-turnstile="{B['turnstile_sitekey']}" defer></script>
 </body>
 </html>
 """

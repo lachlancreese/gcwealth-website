@@ -61,15 +61,27 @@ def fail(msg):
 
 class Mail(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
-        body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
-        sent_mail.append(json.loads(body or b"{}"))
+        body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
+        if self.path == "/turnstile":   # stand-in for Turnstile's checker: each "ok-..." token works once
+            token = body.get("response", "")
+            good = token.startswith("ok-") and token not in used_tokens
+            used_tokens.add(token)
+            self.wfile.write(json.dumps({"success": good, "error-codes": [] if good else ["invalid-input-response"]}).encode())
+            return
+        sent_mail.append(body)
         self.wfile.write(b'{"id":"test"}')
 
     def log_message(self, *a):
         pass
+
+
+used_tokens = set()
+# Stand-in for Turnstile's script in the page: hands out a new token shortly after render and after each reset.
+TURNSTILE_STUB = """window.turnstile = (() => { const cbs = []; const give = (i) => setTimeout(() => cbs[i].callback("ok-" + Math.random()), 50);
+  return { render: (el, o) => { cbs.push(o); give(cbs.length - 1); return cbs.length - 1; }, reset: give }; })();"""
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -110,6 +122,7 @@ def main():
         # local server present itself as https://gcwealth.com.au.
         ["npx", "wrangler", "dev", "--port", str(PORT), "--ip", "127.0.0.1", "--infer-origin-from-routes=false",
          "--var", "RESEND_API_KEY:test", "--var", "ENQUIRY_IP_LIMIT:50", "--var", f"RESEND_URL:http://127.0.0.1:{MAIL_PORT}/emails",
+         "--var", "TURNSTILE_SECRET:test", "--var", f"TURNSTILE_URL:http://127.0.0.1:{MAIL_PORT}/turnstile",
          "--persist-to", tempfile.mkdtemp(prefix="gcw-check-")],  # fresh state, so the form limits start at zero
         cwd=ROOT, stdout=open(OUT / "wrangler.log", "w"), stderr=subprocess.STDOUT, start_new_session=True)
     try:
@@ -648,6 +661,7 @@ def check_first_home(browser):
 
 def check_forms(browser):
     ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    ctx.route("https://challenges.cloudflare.com/**", lambda r: r.fulfill(content_type="text/javascript", body=TURNSTILE_STUB))
     pg = ctx.new_page()
 
     # Get started: three steps, a bad phone number first, then a good one.
@@ -807,7 +821,7 @@ def check_forms(browser):
     sent_mail.clear()
     r = ctx.request.post(BASE + "/api/enquiry", headers={"Accept": "application/json"}, form={
         "type": "referral", "referral_kind": "setup", "partner_name": "Pat Partner", "partner_business": "Partner Accounting",
-        "email": "partner@example.com", "phone": "0412 000 111", "client_name": "Secret Client", "client_phone": "0413 222 333", "consent": "yes"})
+        "email": "partner@example.com", "phone": "0412 000 111", "cf-turnstile-response": "ok-setup", "client_name": "Secret Client", "client_phone": "0413 222 333", "consent": "yes"})
     if r.status != 200 or any("Secret Client" in m.get("html", "") + m.get("text", "") for m in sent_mail):
         fail("referral: client details were accepted without a referral agreement")
     sent_mail.clear()
@@ -892,6 +906,22 @@ def check_forms(browser):
     with urllib.request.urlopen(req) as r:
         if json.loads(r.read()).get("ok") is not True or sent_mail:
             fail("honeypot: bot submission wasn't quietly dropped")
+
+    # No bot check, a made-up one, or one that's been used: refuse and send nothing.
+    lead = {"type": "contact", "name": "Bot", "email": "bot@example.com", "phone": "0412 345 678"}
+    for token in ("", "made-up", "ok-setup"):
+        r = ctx.request.post(BASE + "/api/enquiry", headers={"Accept": "application/json"}, form={**lead, "cf-turnstile-response": token})
+        if r.status != 403 or sent_mail:
+            fail(f"bot check: a form sent with token {token!r} was accepted")
+    # If the check can't load, the visitor is told what to do instead of being left hanging.
+    ctx.unroute("https://challenges.cloudflare.com/**")
+    ctx.route("https://challenges.cloudflare.com/**", lambda r: r.abort())
+    pg.goto(BASE + "/about")
+    pg.fill("#nl-email", "list@example.com")
+    pg.click(".signup button")
+    pg.wait_for_selector(".signup .form-status.error", timeout=20000)
+    if sent_mail or "robot" not in pg.locator(".signup .form-status").inner_text():
+        fail("bot check: no clear message when the check can't load")
 
     # Newsletter bots post the form directly, without the page's script: refuse it and send nothing.
     sent_mail.clear()

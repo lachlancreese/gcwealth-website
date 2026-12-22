@@ -27,6 +27,30 @@ export async function sendEmail(env, payload) {
   }
 }
 
+// Cloudflare Turnstile: confirms the token the page got for this visitor. Each token works once.
+// If Cloudflare's checker is down, the form still goes through, so a genuine enquiry is never lost to an outage.
+export async function botCheckPassed(env, token, ip) {
+  if (!env.TURNSTILE_SECRET) return true;
+  if (!token) return false;
+  try {
+    // TURNSTILE_URL is only set when testing locally.
+    const res = await fetch(env.TURNSTILE_URL || "https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token, remoteip: ip }),
+    });
+    const result = await res.json();
+    if (result.success) return true;
+    const codes = result["error-codes"] || [];
+    console.error("Turnstile", codes.join(", "));
+    // A wrong or missing key is our mistake, not the visitor's.
+    return codes.some((c) => /^(internal-error|(missing|invalid)-input-secret)$/.test(c));
+  } catch (err) {
+    console.error("Turnstile unreachable", err);
+    return true;
+  }
+}
+
 export const teamAddresses = (env) => String(env.TO_EMAIL).split(",").map((s) => s.trim()).filter(Boolean);
 
 // Emails to the public come from "<brand name>" on the website's sending address; replies go to the team inbox.
