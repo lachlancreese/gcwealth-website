@@ -55,6 +55,7 @@
 {
  "@context": "https://schema.org",
  "@type": "Service",
+ "@id": "https://gcwealth.com.au/home-loans/construction-loans#service",
  "name": "Construction loans",
  "description": "Building a home in Queensland? How construction loans and progress payments work, what lenders need from your builder, and how Gold Coast Wealth helps.",
  "url": "https://gcwealth.com.au/home-loans/construction-loans",
@@ -63,10 +64,24 @@
   "@id": "https://gcwealth.com.au/#organization",
   "name": "Gold Coast Wealth"
  },
- "areaServed": {
-  "@type": "Country",
-  "name": "Australia"
- }
+ "areaServed": [
+  {
+   "@type": "City",
+   "name": "Gold Coast",
+   "containedInPlace": {
+    "@type": "State",
+    "name": "Queensland"
+   }
+  },
+  {
+   "@type": "State",
+   "name": "Queensland"
+  },
+  {
+   "@type": "Country",
+   "name": "Australia"
+  }
+ ]
 }
 </script>
 <script type="application/ld+json">

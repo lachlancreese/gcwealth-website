@@ -55,6 +55,7 @@
 {
  "@context": "https://schema.org",
  "@type": "Service",
+ "@id": "https://gcwealth.com.au/home-loans/self-employed#service",
  "name": "Self-employed loans",
  "description": "Home loans for business owners, contractors and sole traders. How lenders assess self-employed income, low-doc options, and what you'll need.",
  "url": "https://gcwealth.com.au/home-loans/self-employed",
@@ -63,10 +64,24 @@
   "@id": "https://gcwealth.com.au/#organization",
   "name": "Gold Coast Wealth"
  },
- "areaServed": {
-  "@type": "Country",
-  "name": "Australia"
- }
+ "areaServed": [
+  {
+   "@type": "City",
+   "name": "Gold Coast",
+   "containedInPlace": {
+    "@type": "State",
+    "name": "Queensland"
+   }
+  },
+  {
+   "@type": "State",
+   "name": "Queensland"
+  },
+  {
+   "@type": "Country",
+   "name": "Australia"
+  }
+ ]
 }
 </script>
 <script type="application/ld+json">

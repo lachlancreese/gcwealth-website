@@ -55,6 +55,7 @@
 {
  "@context": "https://schema.org",
  "@type": "Service",
+ "@id": "https://gcwealth.com.au/home-loans/investment-loans#service",
  "name": "Investment loans",
  "description": "Investment loans structured for growth. Use your equity, keep investment and home debt separate, and compare 70+ lenders with Gold Coast Wealth.",
  "url": "https://gcwealth.com.au/home-loans/investment-loans",
@@ -63,10 +64,24 @@
   "@id": "https://gcwealth.com.au/#organization",
   "name": "Gold Coast Wealth"
  },
- "areaServed": {
-  "@type": "Country",
-  "name": "Australia"
- }
+ "areaServed": [
+  {
+   "@type": "City",
+   "name": "Gold Coast",
+   "containedInPlace": {
+    "@type": "State",
+    "name": "Queensland"
+   }
+  },
+  {
+   "@type": "State",
+   "name": "Queensland"
+  },
+  {
+   "@type": "Country",
+   "name": "Australia"
+  }
+ ]
 }
 </script>
 <script type="application/ld+json">

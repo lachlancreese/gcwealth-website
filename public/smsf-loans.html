@@ -49,6 +49,7 @@
 {
  "@context": "https://schema.org",
  "@type": "Service",
+ "@id": "https://gcwealth.com.au/smsf-loans#service",
  "name": "SMSF loans",
  "description": "SMSF loans after the 10 August 2026 changes: borrowing for business premises, refinancing existing SMSF loans, and what lenders look for.",
  "url": "https://gcwealth.com.au/smsf-loans",
@@ -57,10 +58,24 @@
   "@id": "https://gcwealth.com.au/#organization",
   "name": "Gold Coast Wealth"
  },
- "areaServed": {
-  "@type": "Country",
-  "name": "Australia"
- }
+ "areaServed": [
+  {
+   "@type": "City",
+   "name": "Gold Coast",
+   "containedInPlace": {
+    "@type": "State",
+    "name": "Queensland"
+   }
+  },
+  {
+   "@type": "State",
+   "name": "Queensland"
+  },
+  {
+   "@type": "Country",
+   "name": "Australia"
+  }
+ ]
 }
 </script>
 <script type="application/ld+json">
