@@ -5,7 +5,8 @@
 //   RESEND_API_KEY  your Resend API key (add as a Secret)
 //   TO_EMAIL        where enquiries go, comma-separated (set in wrangler.jsonc)
 //   FROM_EMAIL      a sender on your verified Resend domain (set in wrangler.jsonc)
-//   TURNSTILE_SECRET  the secret key of the Turnstile widget (add as a Secret). Until it's added, the bot check is off.
+//   TURNSTILE_SECRET  the secret key of the Turnstile widget (add as a Secret). Until it's added,
+//                     tokens are required but not confirmed, so a bot can make one up.
 
 import TEAM from "../data/team.json";
 import { BRAND, botCheckPassed, customerEmail, customerSender, detailsTable, overLimit, sendEmail, teamAddresses, validEmail } from "./mail.js";
@@ -80,10 +81,16 @@ export async function handleEnquiry(request, env) {
     broker: field("broker", 80),
   };
 
-  // Newsletter sign-ups only count when sent by the page's own script (it asks for JSON). Bots post the form directly:
-  // from 19 Dec 2026 they signed up strangers' addresses until the daily email limit ran out.
-  if (type === "newsletter" && !wantsJson) {
-    return reply(false, 422, `To join the list, please turn on JavaScript or email ${teamAddresses(env)[0] || "us"}.`);
+  // Forms only count when sent by the page's own script (it asks for JSON). Bots post straight to this address: from
+  // 19 Dec 2026 newsletter sign-ups in strangers' names used up the daily email limit, then the enquiry forms were flooded.
+  if (!wantsJson) {
+    return reply(false, 422, `To send this form, please turn on JavaScript or email ${teamAddresses(env)[0] || "us"}.`);
+  }
+  // On the live site the page always sends a Turnstile token. Refuse anything without one, even if TURNSTILE_SECRET
+  // is missing (botCheckPassed below then can't confirm the token is genuine).
+  const token = field("cf-turnstile-response", 2048);
+  if (!token && new URL(request.url).hostname === new URL(BRAND.site).hostname) {
+    return reply(false, 403, "We couldn't check that you're not a robot.");
   }
 
   if (!validEmail(d.email)) return reply(false, 422, "Enter a valid email address.");
@@ -123,7 +130,7 @@ export async function handleEnquiry(request, env) {
 
   if (!env.RESEND_API_KEY || !env.TO_EMAIL || !env.FROM_EMAIL) return reply(false, 500, "Email isn't set up yet.");
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  if (!(await botCheckPassed(env, field("cf-turnstile-response", 2048), ip))) {
+  if (!(await botCheckPassed(env, token, ip))) {
     return reply(false, 403, "We couldn't check that you're not a robot.");
   }
   // ENQUIRY_IP_LIMIT is only set when testing locally (tests/check.py sends more than a visitor would).

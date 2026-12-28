@@ -91,7 +91,7 @@ accessibility scan (axe-core). It then checks every internal link, the old-addre
    DNS move). Create an API key and add it in Cloudflare → `gcwealth-website` → Settings → Variables and secrets as `RESEND_API_KEY`
    (type Secret). Redeploy and send a test enquiry.
    **Bot check (Turnstile):** the site key is `turnstile_sitekey` in `brand.json`. Copy the widget's secret key (Cloudflare → Turnstile)
-   into the same Variables and secrets page as `TURNSTILE_SECRET` (type Secret). The check is off until it's there. The widget only works
+   into the same Variables and secrets page as `TURNSTILE_SECRET` (type Secret). Until it's there, forms need a token but it isn't confirmed. The widget only works
    on gcwealth.com.au, so with the secret in place, forms on workers.dev previews are refused.
 4. **Analytics:** Cloudflare → Web Analytics → add site, copy the token into `analytics_token` in `brand.json`, rebuild and push.
 

@@ -934,12 +934,13 @@ def check_forms(browser):
     if sent_mail or "robot" not in pg.locator(".signup .form-status").inner_text():
         fail("bot check: no clear message when the check can't load")
 
-    # Newsletter bots post the form directly, without the page's script: refuse it and send nothing.
-    sent_mail.clear()
-    r = ctx.request.post(BASE + "/api/enquiry", headers={"Accept": "text/html"}, max_redirects=0,
-                         form={"type": "newsletter", "email": "stranger@example.com", "website": ""})
-    if r.status != 422 or sent_mail:
-        fail("newsletter: a sign-up posted without the page's script was accepted")
+    # Bots post the forms directly, without the page's script: refuse every type, even with a good token, and send nothing.
+    for kind in ("contact", "get-started", "newsletter", "health-check", "referral", "guide"):
+        sent_mail.clear()
+        r = ctx.request.post(BASE + "/api/enquiry", headers={"Accept": "text/html"}, max_redirects=0,
+                             form={**lead, "type": kind, "consent": "yes", "website": "", "cf-turnstile-response": f"ok-direct-{kind}"})
+        if r.status != 422 or "JavaScript" not in r.text() or sent_mail:
+            fail(f"{kind}: a form posted without the page's script was accepted")
     ctx.close()
 
 
